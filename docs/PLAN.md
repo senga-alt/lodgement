@@ -1,0 +1,38 @@
+# Plan
+Build window: 2026-12-14 16:00 UTC → 2026-12-29 20:00 UTC
+Started: 2026-12-14 21:47 UTC
+Deadline source: Stellar Hacks: Full Orbit rules on DoraHacks ("The DoraHacks countdown is the official clock. Late submissions are not accepted."). Buffer: 10% of the window, at least 2 hours and at most 24. Freeze: 80% of the window, or 48 hours before the deadline, whichever is later.
+
+| # | Milestone | When | Exit criteria (a stranger could check these) | Due | Status |
+|---|---|---|---|---|---|
+| M0 | Rigged | 10% | Repo, guard, docs and CI in place; the starter app deployed to Vercel production serving the thesis; the treasury contract builds on soroban-sdk 30.0.0 and is deployed to testnet; a W payment to it re-verified in the window, with the event captured in docs/evidence | 2026-12-16 09:36 UTC | in progress |
+| M1 | Walking skeleton | 40% | On the deployed app: create an invoice (Postgres write) → its W address and pay page appear → a testnet payment → the indexer persists the event → the invoice shows Lodged with its transaction link; the counterfoil renders real data, chosen from three variants | 2026-12-20 21:04 UTC | |
+| M2 | Core claim | 65% | Every invoice state from real payments (Awaiting, Part-paid, Lodged, excess); a capped refund linked to its invoice on-chain; owner-only payout to a W invoice; both refusals reproduced in the app (memo on a contract call, over-cap refund); the test wallet pays a fresh invoice in one click | 2026-12-24 14:37 UTC | |
+| M3 | UI pass | 75% | `impeccable critique` and `polish` findings fixed; motion pass done; `ui-audit.mjs` shows no FAIL lines on the deployed app; AAA text contrast; keyboard and VoiceOver pass on the core flow | 2026-12-26 02:26 UTC | |
+| M4 | Proof surface | freeze | README proof section with contract ids and transaction hashes; every claim has a verified row in docs/EVIDENCE.md; demo video recorded on the finished UI; benchmark run | 2026-12-27 20:00 UTC | |
+| M5 | Submitted | when preflight passes; 2026-12-28 20:00 UTC at the latest | Form submitted with the verbatim thesis; repo public; preflight passed from a phone on cellular | 2026-12-28 20:00 UTC | |
+
+## Work items (sprint profile)
+### M0 · Rigged
+- [x] Repo with public-repo guard (refuses a staged private file; tested 2026-12-14), `.gitignore`, AGENTS.md, docs/ — done when this commit exists
+- [ ] Next.js starter merged at the root; `npm run lint`, `typecheck`, `build` green — done when the commands exit 0 locally and in CI
+- [ ] Private GitHub repo with CI (lint, typecheck, build, secrets scan) — done when the first CI run is green
+- [ ] Deployed to Vercel production — done when the production URL serves the thesis as the h1 and `ui-audit.mjs` reports no FAIL lines
+- [ ] `contracts/treasury` crate on soroban-sdk 30.0.0 with owner and operator roles; `cargo test` green — done when the gate passes
+- [ ] Treasury deployed to testnet; a W payment to it emits `to_muxed_id` — done when the contract id, the tx hash and the raw event are in docs/EVIDENCE.md and docs/evidence/
+
+### M1 · Walking skeleton
+- [ ] Placeholder: itemised when M0 closes.
+
+### M2 · Core claim
+- [ ] Placeholder: itemised when M1 closes.
+
+### M3 · UI pass
+- [ ] Placeholder.
+
+### M4 · Proof surface
+- [ ] Placeholder.
+
+## Cut list
+Things deliberately not being built. Each entry links the DECISIONS entry that cut it.
+- (none yet)

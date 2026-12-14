@@ -1,0 +1,30 @@
+# Decisions
+Append-only. To change a decision, add a new entry that supersedes it.
+
+## D-001 · Build invoice receivables on muxed contract addresses · 2026-12-14 · accepted
+**Context:** Businesses paid on Stellar match payments to invoices with memos. Memos are optional, payers forget them, and a missing memo leaves the payment unattributed until someone matches it by hand. Protocol 30 (CAP-84, mainnet 2026-11-23) added muxed contract addresses (`W…`): a contract address plus a 64-bit id, reported as `to_muxed_id` in Stellar Asset Contract `transfer` events.
+**Decision:** Build Lodgement: one treasury contract per business, one `W…` address per invoice, an indexer that books each `transfer` event against its invoice, and a console where every credit links to its transaction. Target network: Stellar testnet.
+**Alternatives:** A payments analytics dashboard was considered and rejected: it reports on payments without changing how they are matched.
+**Consequences:** Depends on wallets that can send to `W…` (verified for Varial 5.54.0 and the JS SDK; others vary), so the pay page carries its own signer. Testnet only during the event.
+**Evidence:** platform behaviour summarised in docs/CONTEXT.md; re-verified with in-window contracts in docs/EVIDENCE.md.
+
+## D-002 · Stack · 2026-12-14 · accepted
+**Decision:** Next.js 16 (App Router) on Vercel for the landing, console, pay page, API and indexer; Postgres for invoices and the persisted event copy; Rust `soroban-sdk` 30.0.0 for the treasury contract; `@stellar/stellar-sdk` 17.5.0 in the app. Versions pinned in AGENTS.md.
+**Alternatives:** A separate long-running indexer service. Rejected for now: the indexer can run as a scheduled route plus an on-demand check per invoice, which keeps one deployable. Revisit if latency from payment to Lodged exceeds about 10 seconds.
+**Consequences:** RPC keeps events for 7 days, so the indexer must persist what it reads and be able to backfill.
+
+## D-003 · The treasury is a contract with a narrow operator key · 2026-12-14 · accepted
+**Context:** Muxed accounts (`M…`, CAP-27) already give an ordinary account an id per payer. What CAP-84 adds is the same for a contract address. A treasury only needs to be a contract if the contract does something an ordinary account can't. Classic multisig weights signers per operation category and cannot limit amounts or destinations, so automating refunds on an ordinary account means giving the automation a key that can move everything.
+**Decision:** The treasury contract has an `owner` (full control) and an `operator` (Lodgement's server key). The operator can only call `refund(invoice_id, to, amount)`, up to a daily cap the owner sets, and every refund emits its invoice id. Payouts are owner only. The owner can change the cap or revoke the operator at any time. An over-cap refund fails with a named contract error.
+**Consequences:** Promise: Lodgement can refund for you, but it can never empty your treasury. Stated limit: the operator chooses who a refund goes to, within the cap; the cap bounds the damage if that key is compromised, but cannot prevent a refund to the wrong address. Owner signing uses an ordinary Stellar key; a passkey smart account is out of scope unless time allows (to be decided, not assumed).
+
+## D-004 · Test wallet on the pay page · 2026-12-14 · accepted
+**Decision:** The hosted pay page offers "Pay with a test wallet" on testnet only: issue a fresh test invoice, create a keypair in the browser (sessionStorage only), fund it from Friendbot, and send a real `transfer` to the invoice's `W…` address. Labelled as a test wallet funded by Friendbot.
+**Consequences:** Anyone can see an invoice lodge without installing a wallet. Never shown on mainnet. Open: how a test wallet gets testnet USDC (Friendbot gives XLM only), which decides whether USDC keeps the one-click path.
+
+## D-005 · Invoice states · 2026-12-14 · accepted
+**Decision:** An invoice's state is derived from the sum of credits lodged against its id: Awaiting payment (nothing), Part-paid (less than due), Lodged (equal), Lodged with an excess (more than due; the excess is refundable). An excess below an owner-set threshold (default 0.10 in the invoice's asset) is noted, not refunded automatically.
+**Consequences:** Every partial payment and top-up is its own credit row with its own transaction link.
+
+## D-006 · Repository visibility · 2026-12-14 · accepted
+**Decision:** The repository is private during the build and made public before submission, as the event requires a public repository.

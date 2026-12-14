@@ -1,0 +1,29 @@
+# Private: strategy, research, design exploration, audits and local tool state
+/internal/
+/ui-audit/
+/.impeccable/
+/.playwright-mcp/
+/PRODUCT.md
+# Local agent configuration
+/[Cc][Ll][Aa][Uu][Dd][Ee]*.md
+/.[Cc][Ll][Aa][Uu][Dd][Ee]/
+
+# Secrets
+.env*
+!.env.example
+*.pem
+*.key
+
+# Build output and dependencies
+node_modules/
+.next/
+out/
+build/
+dist/
+target/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# OS
+.DS_Store
