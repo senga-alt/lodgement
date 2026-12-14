@@ -15,8 +15,8 @@ Deadline source: Stellar Hacks: Full Orbit rules on DoraHacks ("The DoraHacks co
 ## Work items (sprint profile)
 ### M0 · Rigged
 - [x] Repo with public-repo guard (refuses a staged private file; tested 2026-12-14), `.gitignore`, AGENTS.md, docs/ — done when this commit exists
-- [ ] Next.js starter merged at the root; `npm run lint`, `typecheck`, `build` green — done when the commands exit 0 locally and in CI
-- [ ] Private GitHub repo with CI (lint, typecheck, build, secrets scan) — done when the first CI run is green
+- [x] Next.js starter merged at the root; `npm run lint`, `typecheck`, `build` green — done: exit 0 locally and in CI run 49402941455
+- [x] Private GitHub repo with CI (lint, typecheck, build, secrets scan) — done: CI run 49402941455 green (45 s)
 - [ ] Deployed to Vercel production — done when the production URL serves the thesis as the h1 and `ui-audit.mjs` reports no FAIL lines
 - [ ] `contracts/treasury` crate on soroban-sdk 30.0.0 with owner and operator roles; `cargo test` green — done when the gate passes
 - [ ] Treasury deployed to testnet; a W payment to it emits `to_muxed_id` — done when the contract id, the tx hash and the raw event are in docs/EVIDENCE.md and docs/evidence/
