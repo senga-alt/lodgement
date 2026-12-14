@@ -13,3 +13,4 @@ against live state before anything is published.
 ## Proofs
 | # | Date | Claim | Proof | Commit |
 |---|---|---|---|---|
+| E-001 | 2026-12-14 | The app is deployed to production and its first screen passes the audit (thesis in the server HTML, link-preview image, signature component visible, no sideways scroll) | https://lodgement.vercel.app · `node scripts/ui-audit.mjs https://lodgement.vercel.app --phrase "<thesis>"`: no FAIL lines, 3 WARN (placeholder accent colour, default typeface, phone headline length) · captures `docs/evidence/E-001-desktop.png`, `E-001-phone.png` | d42923c |
