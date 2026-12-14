@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** itemise M2 in docs/PLAN.md (refunds and payouts read into the books, the test wallet, the in-app refusals), then the designed landing around the counterfoil
+**Next action:** read the treasury's refund and payout events into the books, backfilling from its deploy ledger, before RPC forgets the Dec 14 refund (~2026-12-21 22:00 UTC) (M2 item 1)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
