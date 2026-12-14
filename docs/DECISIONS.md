@@ -43,3 +43,11 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** `POST /api/sync` reads new transfers into the books whenever the pay page or the console asks, throttled to one run per 3 seconds; a daily cron (`GET /api/sync`, authorised by `CRON_SECRET`) catches anything nobody looked at. Each run reads from its cursor in windows of at most 10,000 ledgers, records each event once, and reports a gap if RPC no longer holds ledgers it never read.
 **Alternatives:** a long-running worker polling every few seconds (a second service to run and pay for); a per-minute cron (not available on the plan).
 **Consequences:** a payment nobody looks at for more than 7 days would be lost to RPC's retention, which the daily cron prevents and the gap report would expose.
+
+## D-010 · One paper theme; colour carries meaning · 2026-12-15 · accepted
+**Decision:** One theme, chosen for the product: paper ground (`#f4f0e6`), ink text. No system dark mode. Signature colours, each with one job:
+- **carbon** `#1f33c7`: lodged, the primary action, the invoice id inside an address (carbon-copy ink; the counterfoil is the payment's carbon copy)
+- **amber** `#f3c84b` with `#3f2e00` text: waiting or needs a person (awaiting payment, part-paid, unmatched credits)
+- **umber** `#6e3a0c`: money going back (refunds, an excess)
+- **refused** `#8f1d17`: the network or the contract said no; never decoration
+Type: Anybody (condensed) for headings and numbers, Figtree for text, JetBrains Mono only for addresses, hashes and raw events. All text pairs meet WCAG 2.2 AAA, measured.

@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Anybody, Figtree, JetBrains_Mono } from "next/font/google";
 import site from "@/lib/site.json";
 import "./globals.css";
+
+const anybody = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anybody", display: "swap" });
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 // Absolute URLs for the link-preview image: production, each Vercel preview, and locally.
 const host =
@@ -19,7 +24,7 @@ export const viewport: Viewport = { themeColor: site.themeColor };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${anybody.variable} ${figtree.variable} ${jetbrains.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );

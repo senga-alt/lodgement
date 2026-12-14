@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { InvoiceForm } from "@/components/console/invoice-form";
+import { InvoiceTable } from "@/components/console/invoice-table";
+import { SyncStatus } from "@/components/console/sync-status";
+import { currentBooks, invoiceView } from "@/lib/books";
+import { listInvoices, unmatchedCount } from "@/lib/ledger";
+
+export const metadata: Metadata = { title: "Invoices · Lodgement console" };
+
+export default function ConsolePage() {
+  return (
+    <div className="min-h-dvh">
+      <header className="border-b border-divider">
+        <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-4 sm:px-8">
+          <Link href="/" className="font-display text-h3 font-black uppercase tracking-wide [font-stretch:70%]">
+            Lodgement
+          </Link>
+          <span className="text-small font-semibold text-text-muted">Main treasury · Stellar testnet</span>
+        </div>
+      </header>
+      <main className="mx-auto max-w-page space-y-8 px-4 py-8 sm:px-8">
+        <div>
+          <h1 className="font-display text-h1 font-black [font-stretch:68%]">Invoices</h1>
+          <p className="mt-2 text-text-muted">Each invoice is its own W address. A payment to it is matched by the address, with no memo.</p>
+        </div>
+        <InvoiceForm />
+        <Suspense fallback={<p className="text-text-muted">Reading the books…</p>}>
+          <Books />
+        </Suspense>
+      </main>
+    </div>
+  );
+}
+
+async function readBooks() {
+  try {
+    const { q, treasuryId, config } = await currentBooks();
+    const [rows, unmatched] = await Promise.all([listInvoices(q, treasuryId), unmatchedCount(q, treasuryId)]);
+    return { invoices: rows.map((r) => invoiceView(r, config.treasury)), unmatched };
+  } catch (err) {
+    console.error("console read failed", err);
+    return null;
+  }
+}
+
+async function Books() {
+  await connection();
+  const books = await readBooks();
+  if (!books) return <p className="font-semibold text-refused">Couldn&apos;t read the books just now. Reload to try again.</p>;
+  const { invoices, unmatched } = books;
+  const lodged = invoices.filter((i) => i.state === "lodged" || i.state === "overpaid").length;
+  return (
+    <section aria-labelledby="books" className="space-y-4">
+      <h2 id="books" className="sr-only">The books</h2>
+      <dl className="grid grid-cols-3 overflow-hidden rounded-lg border border-divider bg-surface-raised">
+        <div className={`p-4 ${unmatched === 0 ? "bg-accent text-on-accent" : "bg-await text-on-await"}`}>
+          <dt className="text-label font-semibold uppercase tracking-wider">Unmatched credits</dt>
+          <dd className="mt-1 font-display text-h1 font-black [font-stretch:62%]">{unmatched}</dd>
+        </div>
+        <div className="border-l border-divider p-4">
+          <dt className="text-label font-semibold uppercase tracking-wider text-text-muted">Invoices</dt>
+          <dd className="mt-1 font-display text-h1 font-black [font-stretch:62%]">{invoices.length}</dd>
+        </div>
+        <div className="border-l border-divider p-4">
+          <dt className="text-label font-semibold uppercase tracking-wider text-text-muted">Lodged</dt>
+          <dd className="mt-1 font-display text-h1 font-black [font-stretch:62%]">{lodged}</dd>
+        </div>
+      </dl>
+      <SyncStatus readAt={new Date().toISOString()} />
+      <InvoiceTable invoices={invoices} />
+    </section>
+  );
+}

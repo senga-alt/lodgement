@@ -1,0 +1,93 @@
+import type { InvoiceView } from "@/lib/books";
+import { AddressTail } from "../address";
+import { StateTag } from "../state-tag";
+
+function Received({ inv }: { inv: InvoiceView }) {
+  if (inv.state === "part_paid") {
+    const pct = Math.min(100, Math.round((Number(inv.received.replace(/,/g, "")) / Number(inv.amountDue.replace(/,/g, ""))) * 100));
+    return (
+      <span className="inline-grid justify-items-end gap-1.5">
+        <span>
+          {inv.received} <span className="text-text-muted">of {inv.amountDue}</span> {inv.asset}
+        </span>
+        <span aria-hidden="true" className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-sunk">
+          <span className="block h-full bg-on-await" style={{ width: `${pct}%` }} />
+        </span>
+      </span>
+    );
+  }
+  if (inv.state === "awaiting") return <span className="text-text-muted">—</span>;
+  return (
+    <span className="inline-grid justify-items-end gap-0.5">
+      <span>
+        {inv.received} {inv.asset}
+      </span>
+      {inv.excess ? <span className="text-small font-semibold text-refund">+{inv.excess} over</span> : null}
+    </span>
+  );
+}
+
+export function InvoiceTable({ invoices }: { invoices: InvoiceView[] }) {
+  if (invoices.length === 0) {
+    return (
+      <p className="rounded-lg border border-dashed border-border p-6 text-center text-text-muted">
+        No invoices yet. Create the first one above: it gets its own payment address straight away.
+      </p>
+    );
+  }
+  return (
+    <>
+      {/* Desktop: a real table */}
+      <table className="hidden w-full border-collapse text-left md:table">
+        <caption className="sr-only">Invoices, newest number first</caption>
+        <thead>
+          <tr className="border-b border-divider text-label font-semibold uppercase tracking-wider text-text-muted">
+            <th scope="col" className="py-3 pr-4">Invoice</th>
+            <th scope="col" className="py-3 pr-4">State</th>
+            <th scope="col" className="py-3 pr-4">Paid to</th>
+            <th scope="col" className="py-3 pr-4 text-right">Due</th>
+            <th scope="col" className="py-3 text-right">Received</th>
+          </tr>
+        </thead>
+        <tbody>
+          {invoices.map((inv) => (
+            <tr key={inv.number} className="border-b border-divider align-top">
+              <th scope="row" className="py-4 pr-4 text-left">
+                <span className="font-display text-h3 font-black [font-stretch:62%]">#{inv.number}</span>
+                {inv.description ? <span className="block text-small font-normal text-text-muted">{inv.description}</span> : null}
+              </th>
+              <td className="py-4 pr-4"><StateTag state={inv.state} /></td>
+              <td className="py-4 pr-4"><AddressTail address={inv.address} /></td>
+              <td className="py-4 pr-4 text-right font-semibold">{inv.amountDue} {inv.asset}</td>
+              <td className="py-4 text-right font-semibold"><Received inv={inv} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* Phone: a stacked list */}
+      <ul className="divide-y divide-divider border-y border-divider md:hidden">
+        {invoices.map((inv) => (
+          <li key={inv.number} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 py-4">
+            <span className="font-display text-h3 font-black [font-stretch:62%]">#{inv.number}</span>
+            <span className="text-right font-semibold">
+              <span className="block text-label font-semibold uppercase tracking-wider text-text-muted">Due</span>
+              {inv.amountDue} {inv.asset}
+            </span>
+            <span><StateTag state={inv.state} /></span>
+            <span className="text-right font-semibold">
+              {inv.state === "awaiting" ? null : (
+                <>
+                  <span className="block text-label font-semibold uppercase tracking-wider text-text-muted">Received</span>
+                  <Received inv={inv} />
+                </>
+              )}
+            </span>
+            <span className="col-span-2"><AddressTail address={inv.address} /></span>
+            {inv.description ? <span className="col-span-2 text-small text-text-muted">{inv.description}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

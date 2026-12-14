@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   createInvoice,
   ensureTreasury,
+  InvoiceNumberTaken,
   getInvoice,
   listInvoices,
   recordCredit,
@@ -116,6 +117,21 @@ describe("the books (real Postgres via PGlite)", () => {
     expect(credit?.invoice_id).toBeNull();
     expect((await getInvoice(q, inv.id)).state).toBe("awaiting");
     expect(await unmatchedCount(q, treasuryId)).toBe(1);
+  });
+
+  it("issues the next number when none is given, from 1001", async () => {
+    const a = await createInvoice(q, { treasuryId, asset: XLM, amountDue: 1n });
+    const b = await createInvoice(q, { treasuryId, asset: XLM, amountDue: 1n });
+    expect([a.number, b.number]).toEqual(["1001", "1002"]);
+    await createInvoice(q, { treasuryId, number: 4242n, asset: XLM, amountDue: 1n });
+    expect((await createInvoice(q, { treasuryId, asset: XLM, amountDue: 1n })).number).toBe("4243");
+  });
+
+  it("refuses a number that is already taken", async () => {
+    await createInvoice(q, { treasuryId, number: 4242n, asset: XLM, amountDue: 1n });
+    await expect(
+      createInvoice(q, { treasuryId, number: 4242n, asset: XLM, amountDue: 1n }),
+    ).rejects.toBeInstanceOf(InvoiceNumberTaken);
   });
 
   it("refuses an invoice with no amount due", async () => {

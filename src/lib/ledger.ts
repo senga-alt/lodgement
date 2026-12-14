@@ -42,24 +42,44 @@ export async function ensureTreasury(
   return String(rows[0].id);
 }
 
+export class InvoiceNumberTaken extends Error {
+  constructor(readonly number: bigint) {
+    super(`Invoice ${number} already exists`);
+  }
+}
+
+const isUniqueViolation = (e: unknown) => (e as { code?: string })?.code === "23505";
+
 /**
  * Create an invoice, then lodge any credits that arrived for its number before it existed.
- * Returns the persisted row with its balance.
+ * Without a number, the next one is issued (the highest so far + 1, from 1001). Returns the
+ * persisted row with its balance.
  */
 export async function createInvoice(
   q: Query,
-  inv: { treasuryId: string; number: bigint; asset: string; amountDue: bigint; description?: string },
+  inv: { treasuryId: string; number?: bigint; asset: string; amountDue: bigint; description?: string },
 ): Promise<InvoiceBalance> {
   if (inv.amountDue <= 0n) throw new RangeError("amount due must be positive");
-  const [row] = await q<{ id: string }>(
-    `insert into invoices (treasury_id, number, asset, amount_due, description)
-     values ($1, $2, $3, $4, $5) returning id`,
-    [inv.treasuryId, inv.number.toString(), inv.asset, inv.amountDue.toString(), inv.description ?? ""],
-  );
+  let row: { id: string; number: string } | undefined;
+  for (let attempt = 0; !row; attempt++) {
+    try {
+      [row] = await q<{ id: string; number: string }>(
+        `insert into invoices (treasury_id, number, asset, amount_due, description)
+         select $1, coalesce($2::bigint, (select coalesce(max(number), 1000) + 1 from invoices where treasury_id = $1)),
+                $3, $4, $5
+         returning id, number`,
+        [inv.treasuryId, inv.number?.toString() ?? null, inv.asset, inv.amountDue.toString(), inv.description ?? ""],
+      );
+    } catch (e) {
+      if (!isUniqueViolation(e)) throw e;
+      if (inv.number !== undefined) throw new InvoiceNumberTaken(inv.number);
+      if (attempt >= 4) throw e; // another request kept taking the next number
+    }
+  }
   await q(
     `update credits set invoice_id = $1
-     where treasury_id = $2 and asset = $3 and muxed_id = $4 and invoice_id is null`,
-    [row.id, inv.treasuryId, inv.asset, inv.number.toString()],
+     where treasury_id = $2 and asset = $3 and muxed_id = $4::numeric and invoice_id is null`,
+    [row.id, inv.treasuryId, inv.asset, String(row.number)],
   );
   return getInvoice(q, String(row.id));
 }
