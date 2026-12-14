@@ -27,7 +27,7 @@ Deadline source: Stellar Hacks: Full Orbit rules on DoraHacks ("The DoraHacks co
 - [x] Indexer route: reads the treasury's transfer events from RPC since the cursor, records credits, advances the cursor — done: `POST /api/sync` locally against testnet + Neon recorded the payments to 4242 and 4244 as credit rows with their tx hashes (E-006); re-running added nothing; 5 indexer tests (windows, resume, gap, throttle)
 - [x] Create invoice (API + console form): persists, returns the row, shows the W address — done: `POST /api/invoices` created 4242 and 4244, which lodged the waiting payments on creation (4244 shows its 0.40 excess); the console form created 4245; 409 on a taken number, 400 with per-field errors; AAA contrast at 375 and 1440 (E-007). The pay link is added with the pay page.
 - [x] Pay page `/pay/<number>`: amount, W address with copy and QR, live state — done: on https://lodgement.vercel.app/pay/4245 a `scripts/pay-invoice.mjs` payment turned the page to Lodged with its transaction link, 5.3 s after the payment confirmed (n = 1, E-008); unknown invoices answer 404; AAA contrast at 375 and 1440
-- [ ] The counterfoil renders real data on the deployed app, chosen from three variants — done when the three are screenshotted at 375 and 1440 and one is chosen
+- [x] The counterfoil renders real data on the deployed app, chosen from three variants — done: three variants on invoice 4245's real payment, screenshotted at 375 and 1440, stub chosen (D-011); server-rendered on the landing from the books (in the first HTML, cached ~1 min); first-screen audit: signature visible in under 200 ms at every width, tap targets pass
 
 ### M2 · Core claim
 - [ ] Placeholder: itemised when M1 closes.

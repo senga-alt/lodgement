@@ -1,7 +1,7 @@
 // The configured treasury's books, wired to the real database.
 import { serverConfig, TESTNET_ASSETS } from "./config";
 import { db } from "./db";
-import { creditsFor, ensureTreasury, findInvoice, type InvoiceBalance } from "./ledger";
+import { creditsFor, ensureTreasury, findInvoice, latestLodgement, type InvoiceBalance } from "./ledger";
 import { formatAmount } from "./money";
 import { invoiceAddress } from "./stellar";
 
@@ -70,4 +70,15 @@ export async function readInvoice(number: bigint): Promise<{ invoice: InvoiceVie
 /** A path segment as an invoice number, or null. */
 export function parseInvoiceNumber(s: string): bigint | null {
   return /^\d{1,18}$/.test(s) && BigInt(s) > 0n ? BigInt(s) : null;
+}
+
+/** The counterfoil's data: the latest lodged payment and its invoice, read now. Null if nothing has lodged. */
+export async function readLatestCounterfoil(): Promise<{ invoice: InvoiceView; credit: CreditView; treasury: string; readAt: string } | null> {
+  const { q, treasuryId, config } = await currentBooks();
+  const latest = await latestLodgement(q, treasuryId);
+  if (!latest) return null;
+  const found = await readInvoice(BigInt(latest.number));
+  const credit = found?.credits.find((c) => c.tx === latest.credit.tx_hash);
+  if (!found || !credit) return null;
+  return { invoice: found.invoice, credit, treasury: config.treasury, readAt: new Date().toISOString() };
 }

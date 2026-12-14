@@ -1,26 +1,32 @@
 // The signature component's last real state, read on the server.
 //
-// The first screen must arrive complete: the product's own object, already filled, labelled with
-// when and where it was read. A judge, an AI screen or a link preview never sees a loading box.
-// The client then takes over and goes live.
-//
-// Replace readLastState() with the product's real read: the chain, the API, the database. Never
-// return invented values: if the read fails, return the last good one with its true readAt.
+// The first screen arrives complete: the latest lodged payment, already filled in and labelled
+// with when it was read. A judge, an AI screen or a link preview never sees a loading box.
+// Never invented: if the read fails, the page says so.
 
 import { cacheLife } from "next/cache";
+import type { CounterfoilData } from "@/components/counterfoil/counterfoil";
+import { readLatestCounterfoil } from "./books";
 
 export type LastRead<T> = {
   value: T;
   /** ISO time the value was read from its source. */
   readAt: string;
-  /** Where it was read, as a judge should see it: "Arc mainnet, block 31,266,142". */
+  /** Where it was read, as a judge should see it. */
   source: string;
 };
 
-// Cached about once a minute ("minutes" profile: revalidate 1 min), so the filled first screen is
-// part of the prerendered HTML. Don't drop to "seconds": short-lived caches leave the prerender.
-export async function readLastState(): Promise<LastRead<null>> {
+// Cached about once a minute ("minutes" profile), so the filled first screen is part of the
+// prerendered HTML.
+export async function readLastState(): Promise<LastRead<CounterfoilData | null>> {
   "use cache";
   cacheLife("minutes");
-  return { value: null, readAt: new Date().toISOString(), source: "not wired to a source yet" };
+  const readAt = new Date().toISOString();
+  try {
+    const value = await readLatestCounterfoil();
+    return { value, readAt, source: value ? "Stellar testnet, via Lodgement's books" : "no payment lodged yet" };
+  } catch (err) {
+    console.error("counterfoil read failed", err);
+    return { value: null, readAt, source: "the books couldn't be read just now" };
+  }
 }

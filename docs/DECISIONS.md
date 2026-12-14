@@ -51,3 +51,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 - **umber** `#6e3a0c`: money going back (refunds, an excess)
 - **refused** `#8f1d17`: the network or the contract said no; never decoration
 Type: Anybody (condensed) for headings and numbers, Figtree for text, JetBrains Mono only for addresses, hashes and raw events. All text pairs meet WCAG 2.2 AAA, measured.
+
+## D-011 · The counterfoil: the vertical stub · 2026-12-15 · accepted
+**Context:** The signature component is the depositor's half of a lodgement slip, filled in from the chain. Three variants were built on the same real data (invoice 4245, tx 1cf5caa4…) and screenshotted at 375 and 1440: A, a vertical stub with notches at the perforation and the stamp crossing it; B, a landscape slip (counterfoil | perforation | details); C, a narrow teller receipt with the stamp at the foot.
+**Decision:** A. Only A keeps the stamp, the moment the payment lodges, beside the invoice number at both widths. B crowds itself at desktop (the amber state wraps, the stamp collides with the match row); C puts the stamp below the fold of a first screen.
+**Consequences:** The address on it breaks only between four chunks (14 + 13 + 13 + 13 characters, then the invoice id and checksum), so no character is ever orphaned and copying yields the exact address.
