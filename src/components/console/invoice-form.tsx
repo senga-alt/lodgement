@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddressFull } from "../address";
@@ -136,6 +137,12 @@ export function InvoiceForm() {
             <div className="mt-2">
               <AddressFull address={created.address} label={`Copy the payment address for invoice ${created.number}`} />
             </div>
+            <p className="mt-3">
+              <Link href={`/pay/${created.number}`} className="font-semibold text-accent underline underline-offset-4">
+                Open the pay page for invoice {created.number} →
+              </Link>{" "}
+              <span className="text-small text-text-muted">Share this link with the payer.</span>
+            </p>
           </div>
         ) : null}
       </div>

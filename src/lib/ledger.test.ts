@@ -4,7 +4,9 @@ import { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   createInvoice,
+  creditsFor,
   ensureTreasury,
+  findInvoice,
   InvoiceNumberTaken,
   getInvoice,
   listInvoices,
@@ -125,6 +127,17 @@ describe("the books (real Postgres via PGlite)", () => {
     expect([a.number, b.number]).toEqual(["1001", "1002"]);
     await createInvoice(q, { treasuryId, number: 4242n, asset: XLM, amountDue: 1n });
     expect((await createInvoice(q, { treasuryId, asset: XLM, amountDue: 1n })).number).toBe("4243");
+  });
+
+  it("finds an invoice by number with the credits that settled it", async () => {
+    const inv = await createInvoice(q, { treasuryId, number: 4242n, asset: XLM, amountDue: 30_000_000n });
+    await recordCredit(q, treasuryId, parseTransfer(PAY_4242)!, PAY_4242);
+    expect((await findInvoice(q, treasuryId, 4242n))?.state).toBe("lodged");
+    expect(await findInvoice(q, treasuryId, 9999n)).toBeNull();
+    const credits = await creditsFor(q, inv.id);
+    expect(credits).toEqual([
+      expect.objectContaining({ tx_hash: PAY_4242.txHash, amount: "30000000", ledger: PAY_4242.ledger }),
+    ]);
   });
 
   it("refuses a number that is already taken", async () => {

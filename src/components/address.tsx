@@ -17,10 +17,13 @@ export function AddressTail({ address }: { address: string }) {
 export function AddressFull({ address, label }: { address: string; label: string }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-      <code className="font-mono text-small leading-relaxed break-all text-text-muted">
-        {address.slice(0, 53)}
-        <b className="font-semibold text-accent underline decoration-accent underline-offset-4">{address.slice(53, 66)}</b>
-        <span className="text-text">{address.slice(66)}</span>
+      {/* Two chunks: the treasury's part, then the invoice id and checksum, never split. */}
+      <code className="font-mono text-small leading-relaxed text-text-muted">
+        <span className="block break-all">{address.slice(0, 53)}</span>
+        <span className="block whitespace-nowrap">
+          <b className="font-semibold text-accent underline decoration-accent underline-offset-4">{address.slice(53, 66)}</b>
+          <span className="text-text">{address.slice(66)}</span>
+        </span>
       </code>
       <CopyButton value={address} label={label} />
     </div>

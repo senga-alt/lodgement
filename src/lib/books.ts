@@ -1,7 +1,7 @@
 // The configured treasury's books, wired to the real database.
 import { serverConfig, TESTNET_ASSETS } from "./config";
 import { db } from "./db";
-import { ensureTreasury, type InvoiceBalance } from "./ledger";
+import { creditsFor, ensureTreasury, findInvoice, type InvoiceBalance } from "./ledger";
 import { formatAmount } from "./money";
 import { invoiceAddress } from "./stellar";
 
@@ -46,4 +46,28 @@ export function invoiceView(b: InvoiceBalance & { created_at?: unknown }, treasu
     description: b.description,
     createdAt: new Date(String(b.created_at)).toISOString(),
   };
+}
+
+export type CreditView = { tx: string; explorer: string; amount: string; ledger: number; closedAt: string; from: string };
+
+/** An invoice with the credits that settled it, for the pay page and its API. Null if no such invoice. */
+export async function readInvoice(number: bigint): Promise<{ invoice: InvoiceView; credits: CreditView[] } | null> {
+  const { q, treasuryId, config } = await currentBooks();
+  const row = await findInvoice(q, treasuryId, number);
+  if (!row) return null;
+  const invoice = invoiceView(row, config.treasury);
+  const credits = (await creditsFor(q, row.id)).map((c) => ({
+    tx: c.tx_hash,
+    explorer: `https://stellar.expert/explorer/testnet/tx/${c.tx_hash}`,
+    amount: `${formatAmount(BigInt(c.amount))} ${invoice.asset}`,
+    ledger: c.ledger,
+    closedAt: c.closed_at,
+    from: c.from_address,
+  }));
+  return { invoice, credits };
+}
+
+/** A path segment as an invoice number, or null. */
+export function parseInvoiceNumber(s: string): bigint | null {
+  return /^\d{1,18}$/.test(s) && BigInt(s) > 0n ? BigInt(s) : null;
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { InvoiceView } from "@/lib/books";
 import { AddressTail } from "../address";
 import { StateTag } from "../state-tag";
@@ -53,7 +54,7 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceView[] }) {
           {invoices.map((inv) => (
             <tr key={inv.number} className="border-b border-divider align-top">
               <th scope="row" className="py-4 pr-4 text-left">
-                <span className="font-display text-h3 font-black [font-stretch:62%]">#{inv.number}</span>
+                <Link href={`/pay/${inv.number}`} className="font-display text-h3 font-black underline-offset-4 hover:underline [font-stretch:62%]" aria-label={`Invoice ${inv.number}: open its pay page`}>#{inv.number}</Link>
                 {inv.description ? <span className="block text-small font-normal text-text-muted">{inv.description}</span> : null}
               </th>
               <td className="py-4 pr-4"><StateTag state={inv.state} /></td>
@@ -69,7 +70,7 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceView[] }) {
       <ul className="divide-y divide-divider border-y border-divider md:hidden">
         {invoices.map((inv) => (
           <li key={inv.number} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 py-4">
-            <span className="font-display text-h3 font-black [font-stretch:62%]">#{inv.number}</span>
+            <Link href={`/pay/${inv.number}`} className="font-display text-h3 font-black underline-offset-4 hover:underline [font-stretch:62%]" aria-label={`Invoice ${inv.number}: open its pay page`}>#{inv.number}</Link>
             <span className="text-right font-semibold">
               <span className="block text-label font-semibold uppercase tracking-wider text-text-muted">Due</span>
               {inv.amountDue} {inv.asset}

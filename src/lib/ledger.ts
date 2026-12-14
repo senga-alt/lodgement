@@ -90,6 +90,26 @@ export async function getInvoice(q: Query, id: string): Promise<InvoiceBalance> 
   return normalise(rows[0]);
 }
 
+/** The invoice with this number in this treasury, or null. */
+export async function findInvoice(q: Query, treasuryId: string, number: bigint): Promise<InvoiceBalance | null> {
+  const rows = await q<InvoiceBalance>(
+    `select * from invoice_balances where treasury_id = $1 and number = $2`,
+    [treasuryId, number.toString()],
+  );
+  return rows[0] ? normalise(rows[0]) : null;
+}
+
+export type LodgedCredit = { tx_hash: string; amount: string; ledger: number; closed_at: string; from_address: string };
+
+/** The credits lodged against an invoice, oldest first: each one links to its transaction. */
+export async function creditsFor(q: Query, invoiceId: string): Promise<LodgedCredit[]> {
+  const rows = await q<LodgedCredit>(
+    `select tx_hash, amount, ledger, closed_at, from_address from credits where invoice_id = $1 order by ledger, id`,
+    [invoiceId],
+  );
+  return rows.map((r) => ({ ...r, amount: String(r.amount), ledger: Number(r.ledger), closed_at: new Date(String(r.closed_at)).toISOString() }));
+}
+
 export async function listInvoices(q: Query, treasuryId: string): Promise<InvoiceBalance[]> {
   const rows = await q<InvoiceBalance>(
     `select * from invoice_balances where treasury_id = $1 order by number desc`,
