@@ -9,7 +9,8 @@ Facts marked "research, 2026-12-12/13" were checked on testnet before the build 
 | Name | Kind | ID | Endpoint (env var) | Explorer | Verified |
 |---|---|---|---|---|---|
 | Stellar testnet | chain | passphrase `Test SDF Network ; September 2015`, protocol 30 | `STELLAR_RPC_URL` (https://soroban-testnet.stellar.org) | stellar.expert/explorer/testnet | RPC `getLatestLedger` → protocol 30 (research, 2026-12-12) |
-| Vercel | hosting | — | — | — | CLI logged in (2026-12-14) |
+| Vercel | hosting | project `lodgement` (senga-alts-projects) | — | https://lodgement.vercel.app | deploys from GitHub pushes (2026-12-14) |
+| Neon Postgres | database | resource `lodgement-db`, PostgreSQL 18.7, via the Vercel marketplace | `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (migrations); set for Production, Preview, Development | Vercel → Storage | migration applied, `select count(*) from invoices` → 0 (2026-12-14) |
 
 ## SDKs and APIs
 | Package / API | Pinned version | Calls we use | Verified in |
@@ -42,6 +43,8 @@ Test payer: `GDV4RCCHLOIYQ5R2TMMNOV4ITUKBTSGDRCH2CZ2EN6KQHJPYPL2OR4ZG`. Keys liv
 - Varial 5.54.0 (GitHub release build) sends XLM to `W…`, but still offers a Memo button for `W…` destinations; adding a memo makes the transaction invalid. (research, 2026-12-12)
 
 ## Traps
+- Tests run on PGlite 0.6.3, which is PostgreSQL **19.0**; Neon runs **18.7**. Don't use anything newer than 18 in SQL: it would pass tests and fail in production. Migrations are applied to Neon with `npm run db:migrate`.
+- Neon's HTTP driver (`neon()`) runs one statement per call; multi-statement migration files go through its WebSocket `Pool` (Node 26 has a global WebSocket).
 - soroban-sdk 30 refuses a plain `cargo build --target wasm32v1-none` ("soroban-sdk requires stellar-cli v30.0.0+ to build a contract"); build through `stellar contract build`. CI installs the CLI 30.0.1 release binary. (CI run 49407503740)
 - In tests, `env.events().all()` and `env.auths()` only hold the most recent contract call: read them before any other call, balance reads included.
 - A contract error surfaces through a client's `try_` call as the host `soroban_sdk::Error`; compare with `Error::X.into()`.

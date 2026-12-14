@@ -3,7 +3,7 @@ _Last verified: 2026-12-14 22:35 UTC at d852da3 (+ docs)_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M0 · Rigged: done 2026-12-14, CI green (gate + contracts). Next: M1 · Walking skeleton (checkpoint 2026-12-20 21:04 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** itemise M1 in docs/PLAN.md, starting with the Postgres choice and the invoice table (owner decides the provider)
+**Next action:** the indexer route: read the treasury's transfer events since the cursor and record credits (M1 item 3)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -20,17 +20,17 @@ _Last verified: 2026-12-14 22:35 UTC at d852da3 (+ docs)_
 | What | Network or environment | Address / URL | Last checked |
 |---|---|---|---|
 | Next.js app | Vercel production | https://lodgement.vercel.app | 2026-12-14 22:25 UTC |
+| Neon Postgres `lodgement-db` | Vercel marketplace, all environments | `DATABASE_URL` | 2026-12-14, schema 0001 applied |
 | Treasury | Stellar testnet | `CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG` (balance 6.00 XLM) | 2026-12-14 22:30 UTC |
 
 ## Broken or unverified
 - The landing is the starter's floor, not the designed page.
-- No database, indexer, console or pay page yet.
+- No indexer, console or pay page yet. The books layer is tested (11 tests) but not yet called by any route.
 
 ## Claims not yet verified
 - C-1 (thesis): needs the indexer booking a payment against its invoice, with the transaction link.
 - C-3 (memo refused): needs in-window reproduction.
 
 ## Open questions
-- Postgres provider for Vercel (owner).
 - How a test wallet gets testnet USDC (Friendbot gives XLM only).
 - Owner signing: ordinary key (default) or passkey smart account (owner's call, if time allows).
