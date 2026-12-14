@@ -1,0 +1,137 @@
+// The books: invoices, and the credits read from the chain that settle them.
+// Every function takes a query function, so the same code runs on Neon in production
+// and on PGlite (real Postgres in WebAssembly) in tests.
+import type { RawEvent, Transfer } from "./stellar";
+
+export type Query = <R extends Record<string, unknown>>(text: string, params?: unknown[]) => Promise<R[]>;
+
+export type InvoiceState = "awaiting" | "part_paid" | "lodged" | "overpaid";
+
+export type InvoiceBalance = {
+  id: string;
+  number: string;
+  asset: string;
+  amount_due: string;
+  description: string;
+  received: string;
+  credit_count: string;
+  state: InvoiceState;
+};
+
+export type Credit = {
+  id: string;
+  event_id: string;
+  tx_hash: string;
+  ledger: number;
+  amount: string;
+  muxed_id: string | null;
+  invoice_id: string | null;
+};
+
+/** Find or create the treasury row for a deployed contract. Returns its id. */
+export async function ensureTreasury(
+  q: Query,
+  t: { contractId: string; network: "testnet" | "mainnet"; name: string },
+): Promise<string> {
+  const rows = await q<{ id: string }>(
+    `insert into treasuries (contract_id, network, name) values ($1, $2, $3)
+     on conflict (contract_id) do update set name = treasuries.name
+     returning id`,
+    [t.contractId, t.network, t.name],
+  );
+  return String(rows[0].id);
+}
+
+/**
+ * Create an invoice, then lodge any credits that arrived for its number before it existed.
+ * Returns the persisted row with its balance.
+ */
+export async function createInvoice(
+  q: Query,
+  inv: { treasuryId: string; number: bigint; asset: string; amountDue: bigint; description?: string },
+): Promise<InvoiceBalance> {
+  if (inv.amountDue <= 0n) throw new RangeError("amount due must be positive");
+  const [row] = await q<{ id: string }>(
+    `insert into invoices (treasury_id, number, asset, amount_due, description)
+     values ($1, $2, $3, $4, $5) returning id`,
+    [inv.treasuryId, inv.number.toString(), inv.asset, inv.amountDue.toString(), inv.description ?? ""],
+  );
+  await q(
+    `update credits set invoice_id = $1
+     where treasury_id = $2 and asset = $3 and muxed_id = $4 and invoice_id is null`,
+    [row.id, inv.treasuryId, inv.asset, inv.number.toString()],
+  );
+  return getInvoice(q, String(row.id));
+}
+
+export async function getInvoice(q: Query, id: string): Promise<InvoiceBalance> {
+  const rows = await q<InvoiceBalance>(`select * from invoice_balances where id = $1`, [id]);
+  if (!rows[0]) throw new Error(`invoice ${id} not found`);
+  return normalise(rows[0]);
+}
+
+export async function listInvoices(q: Query, treasuryId: string): Promise<InvoiceBalance[]> {
+  const rows = await q<InvoiceBalance>(
+    `select * from invoice_balances where treasury_id = $1 order by number desc`,
+    [treasuryId],
+  );
+  return rows.map(normalise);
+}
+
+/**
+ * Record a transfer into the treasury. Idempotent on the RPC event id: reading the same
+ * event twice inserts it once. Lodges it against the invoice with the same number and
+ * asset, if there is one. Returns the new credit, or null if it was already recorded.
+ */
+export async function recordCredit(
+  q: Query,
+  treasuryId: string,
+  t: Transfer,
+  raw: RawEvent,
+): Promise<Credit | null> {
+  if (t.amount <= 0n) return null;
+  const muxed = t.muxedId === null ? null : t.muxedId.toString();
+  const rows = await q<Credit>(
+    `insert into credits
+       (treasury_id, event_id, tx_hash, ledger, closed_at, asset, from_address, amount, muxed_id, invoice_id, raw)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9,
+       (select id from invoices where treasury_id = $1 and asset = $6 and number::numeric = $9::numeric),
+       $10)
+     on conflict (event_id) do nothing
+     returning id, event_id, tx_hash, ledger, amount, muxed_id, invoice_id`,
+    [treasuryId, t.eventId, t.txHash, t.ledger, t.closedAt, t.asset, t.from, t.amount.toString(), muxed, JSON.stringify(raw)],
+  );
+  return rows[0] ? normaliseCredit(rows[0]) : null;
+}
+
+/** Credits that arrived for no invoice. With W addresses this should stay at zero. */
+export async function unmatchedCount(q: Query, treasuryId: string): Promise<number> {
+  const rows = await q<{ n: string }>(
+    `select count(*) as n from credits where treasury_id = $1 and invoice_id is null`,
+    [treasuryId],
+  );
+  return Number(rows[0].n);
+}
+
+// Postgres numerics and bigints come back as strings or numbers depending on the driver;
+// normalise to strings so callers convert with BigInt() explicitly.
+function normalise(r: InvoiceBalance): InvoiceBalance {
+  return {
+    ...r,
+    id: String(r.id),
+    number: String(r.number),
+    amount_due: String(r.amount_due),
+    received: String(r.received),
+    credit_count: String(r.credit_count),
+  };
+}
+
+function normaliseCredit(r: Credit): Credit {
+  return {
+    ...r,
+    id: String(r.id),
+    amount: String(r.amount),
+    muxed_id: r.muxed_id === null ? null : String(r.muxed_id),
+    invoice_id: r.invoice_id === null ? null : String(r.invoice_id),
+  };
+}

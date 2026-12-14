@@ -1,0 +1,47 @@
+{
+  "capturedFrom": "Stellar testnet RPC getEvents (native XLM SAC, treasury CCIHRRIA…WT62SGG as sender or recipient), 2026-12-14",
+  "events": [
+    {
+      "id": "0026854974508044288-0000000000",
+      "ledger": 6252661,
+      "ledgerClosedAt": "2026-12-14T22:22:38Z",
+      "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "txHash": "7acfca19009c952e22a8fbbd82fad24fd0bf84a4a8e93dfdf81ad50cd8409677",
+      "topic": [
+        "AAAADwAAAAh0cmFuc2Zlcg==",
+        "AAAAEgAAAAAAAAAA68iIR1uRiHY6mxjXV4idFBnIw4iPoWdEb5UDpfh69Og=",
+        "AAAAEgAAAAGQeMUAC4YYLVK4oj2bDz9dnqmKID8a4gngMXIdAjWn7Q==",
+        "AAAADgAAAAZuYXRpdmUAAA=="
+      ],
+      "value": "AAAAEQAAAAEAAAACAAAADwAAAAZhbW91bnQAAAAAAAoAAAAAAAAAAAAAAAABycOAAAAADwAAAAt0b19tdXhlZF9pZAAAAAAFAAAAAAAAEJI="
+    },
+    {
+      "id": "0026855004572778496-0000000000",
+      "ledger": 6252668,
+      "ledgerClosedAt": "2026-12-14T22:23:13Z",
+      "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "txHash": "a746ba69295b6ace20eeb3a24e6d1ace6cbfa2cd9fc1d7480da2571f80fa6207",
+      "topic": [
+        "AAAADwAAAAh0cmFuc2Zlcg==",
+        "AAAAEgAAAAAAAAAA68iIR1uRiHY6mxjXV4idFBnIw4iPoWdEb5UDpfh69Og=",
+        "AAAAEgAAAAGQeMUAC4YYLVK4oj2bDz9dnqmKID8a4gngMXIdAjWn7Q==",
+        "AAAADgAAAAZuYXRpdmUAAA=="
+      ],
+      "value": "AAAAEQAAAAEAAAACAAAADwAAAAZhbW91bnQAAAAAAAoAAAAAAAAAAAAAAAACBsyAAAAADwAAAAt0b19tdXhlZF9pZAAAAAAFAAAAAAAAEJQ="
+    },
+    {
+      "id": "0026855013162745856-0000000000",
+      "ledger": 6252670,
+      "ledgerClosedAt": "2026-12-14T22:23:23Z",
+      "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "txHash": "499a713c242f5ca33f4a44bd5c9a16851601a6fd9cc372b8311185d8b0d429f9",
+      "topic": [
+        "AAAADwAAAAh0cmFuc2Zlcg==",
+        "AAAAEgAAAAGQeMUAC4YYLVK4oj2bDz9dnqmKID8a4gngMXIdAjWn7Q==",
+        "AAAAEgAAAAAAAAAA68iIR1uRiHY6mxjXV4idFBnIw4iPoWdEb5UDpfh69Og=",
+        "AAAADgAAAAZuYXRpdmUAAA=="
+      ],
+      "value": "AAAACgAAAAAAAAAAAAAAAAA9CQA="
+    }
+  ]
+}

@@ -22,7 +22,12 @@ Deadline source: Stellar Hacks: Full Orbit rules on DoraHacks ("The DoraHacks co
 - [x] Treasury deployed to testnet; a W payment to it emits `to_muxed_id` — done: `CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG`, E-002 (plus the capped refund and its refusal, E-004, E-005)
 
 ### M1 · Walking skeleton
-- [ ] Placeholder: itemised when M0 closes.
+- [x] Schema and books: invoices, credits (idempotent on RPC event id, raw event kept), indexer cursor, derived invoice state; matching by invoice number **and** asset — done: 11 tests on real Postgres (PGlite) with real testnet events, and a mutation check (dropping the asset match fails a test)
+- [ ] Neon Postgres connected to the Vercel project (`DATABASE_URL` in production) and the migration applied — done when `select count(*) from invoices` runs against production
+- [ ] Indexer route: reads the treasury's transfer events from RPC since the cursor, records credits, advances the cursor; also callable for one invoice so the pay page can confirm within seconds — done when a testnet payment shows up as a credit row with its tx hash, and re-running it adds nothing
+- [ ] Create invoice (API + console form): persists, returns the row, shows the W address and pay link — done when a created invoice is readable from the database and its W address matches `invoiceAddress()`
+- [ ] Pay page `/pay/<number>`: amount, W address with copy and QR, live state — done when a payment from `scripts/pay-invoice.mjs` turns the page to Lodged with its transaction link, on the deployed app
+- [ ] The counterfoil renders real data on the deployed app, chosen from three variants — done when the three are screenshotted at 375 and 1440 and one is chosen
 
 ### M2 · Core claim
 - [ ] Placeholder: itemised when M1 closes.
