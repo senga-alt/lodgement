@@ -1,0 +1,41 @@
+{
+  "capturedFrom": "Stellar testnet RPC getEvents (treasury contract CCIHRRIA…WT62SGG, all its events), 2026-12-15",
+  "events": [
+    {
+      "id": "0026854931558379520-0000000000",
+      "ledger": 6252651,
+      "ledgerClosedAt": "2026-12-14T22:21:48Z",
+      "contractId": "CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG",
+      "txHash": "d0b0a5741d41f51e768cdaec6eb479f0efdbbfa4701c9f92c68f2823bf60af2f",
+      "topic": [
+        "AAAADwAAAAxvcGVyYXRvcl9zZXQ="
+      ],
+      "value": "AAAAEQAAAAEAAAABAAAADwAAAAhvcGVyYXRvcgAAABIAAAAAAAAAANLr8qAq+/zmwdu9mT1iYZA9Tq88irT+BGrlwaMM6j4k"
+    },
+    {
+      "id": "0026854940148338688-0000000000",
+      "ledger": 6252653,
+      "ledgerClosedAt": "2026-12-14T22:21:58Z",
+      "contractId": "CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG",
+      "txHash": "0f1db77c82974610b1045e368f7acfe3b48352dd225c3328701383b6a0db5ebf",
+      "topic": [
+        "AAAADwAAAA5yZWZ1bmRfY2FwX3NldAAA",
+        "AAAAEgAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQ=="
+      ],
+      "value": "AAAAEQAAAAEAAAABAAAADwAAAANjYXAAAAAACgAAAAAAAAAAAAAAAACYloA="
+    },
+    {
+      "id": "0026855013162745856-0000000001",
+      "ledger": 6252670,
+      "ledgerClosedAt": "2026-12-14T22:23:23Z",
+      "contractId": "CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG",
+      "txHash": "499a713c242f5ca33f4a44bd5c9a16851601a6fd9cc372b8311185d8b0d429f9",
+      "topic": [
+        "AAAADwAAAAZyZWZ1bmQAAA==",
+        "AAAABQAAAAAAABCU",
+        "AAAAEgAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQ=="
+      ],
+      "value": "AAAAEQAAAAEAAAACAAAADwAAAAZhbW91bnQAAAAAAAoAAAAAAAAAAAAAAAAAPQkAAAAADwAAAAJ0bwAAAAAAEgAAAAAAAAAA68iIR1uRiHY6mxjXV4idFBnIw4iPoWdEb5UDpfh69Og="
+    }
+  ]
+}

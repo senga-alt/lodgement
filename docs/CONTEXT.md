@@ -43,6 +43,8 @@ Test payer: `GDV4RCCHLOIYQ5R2TMMNOV4ITUKBTSGDRCH2CZ2EN6KQHJPYPL2OR4ZG`. Keys liv
 - Varial 5.54.0 (GitHub release build) sends XLM to `W…`, but still offers a Memo button for `W…` destinations; adding a memo makes the transaction invalid. (research, 2026-12-12)
 
 ## Traps
+- The treasury's own events (verified on testnet): `refund` topics `[refund, invoice_id u64, asset]` with data `{amount, to}`; `payout` topics `[payout, asset]` with data `{amount, to}`; it also emits `operator_set {operator}` and `refund_cap_set [asset] {cap}`. `to` decodes as a string address (G, M, C or W).
+- `POST /api/sync` returns the credits stream's result with `recorded` = credits + treasury events; the treasury stream's own result is under `treasuryEvents`.
 - `getEvents` `endLedger` is **exclusive**: [6252661, 6252661) returns nothing, [6252661, 6252662) returns the payment in 6252661. Paging continues with `cursor` (and then may run past the window; drop events at or after `endLedger`). (checked 2026-12-14)
 - `getHealth` returns `latestLedger` and `oldestLedger` (retention) in one call.
 - Vercel Hobby crons run **at most once a day**, with ±59 min precision (docs, last updated 2026-07-15). The indexer runs on demand (`POST /api/sync`); the daily cron is a backstop inside RPC's 7-day retention.

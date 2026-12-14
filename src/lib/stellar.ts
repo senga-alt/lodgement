@@ -81,3 +81,58 @@ export function parseTransfer(e: RawEvent): Transfer | null {
     muxedId,
   };
 }
+
+export type Debit = {
+  kind: "refund" | "payout";
+  eventId: string;
+  txHash: string;
+  ledger: number;
+  closedAt: string;
+  asset: string;
+  to: string;
+  amount: bigint;
+  /** The invoice a refund names (its event topic); null for payouts. */
+  invoiceNumber: bigint | null;
+};
+
+/**
+ * Parse the treasury contract's money-out events (verified on testnet):
+ *   refund: topics [refund, invoice_id u64, asset], data {amount, to}
+ *   payout: topics [payout, asset], data {amount, to}
+ * Returns null for its other events (operator_set, refund_cap_set) and anything malformed.
+ */
+export function parseTreasuryEvent(e: RawEvent): Debit | null {
+  const topics = e.topic.map((t) => xdr.ScVal.fromXdr(t, "base64"));
+  const name = topics[0];
+  if (name?.type !== "scvSymbol") return null;
+  const kind = name.value;
+  if (kind !== "refund" && kind !== "payout") return null;
+
+  let invoiceNumber: bigint | null = null;
+  let assetTopic: xdr.ScVal | undefined;
+  if (kind === "refund") {
+    if (topics[1]?.type !== "scvU64") return null;
+    invoiceNumber = BigInt(scValToNative(topics[1]) as bigint);
+    assetTopic = topics[2];
+  } else {
+    assetTopic = topics[1];
+  }
+  if (assetTopic?.type !== "scvAddress") return null;
+
+  const value = xdr.ScVal.fromXdr(e.value, "base64");
+  if (value.type !== "scvMap") return null;
+  const data = scValToNative(value) as { amount?: unknown; to?: unknown };
+  if (typeof data.to !== "string" || (typeof data.amount !== "bigint" && typeof data.amount !== "number")) return null;
+
+  return {
+    kind,
+    eventId: e.id,
+    txHash: e.txHash,
+    ledger: e.ledger,
+    closedAt: e.ledgerClosedAt,
+    asset: Address.fromScVal(assetTopic).toString(),
+    to: data.to,
+    amount: BigInt(data.amount),
+    invoiceNumber,
+  };
+}

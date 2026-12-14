@@ -13,9 +13,15 @@ export function rpcServer(url: string) {
 /** Transfers of the given assets whose recipient is the treasury. */
 export function treasuryTransfers(server: rpc.Server, treasury: string, assets: string[]): FetchEvents {
   const to = b64(Address.fromString(treasury).toScVal());
-  const filters: rpc.Api.EventFilter[] = [
-    { type: "contract", contractIds: assets, topics: [["*", "*", to, "*"]] },
-  ];
+  return contractEvents(server, [{ type: "contract", contractIds: assets, topics: [["*", "*", to, "*"]] }]);
+}
+
+/** Everything the treasury contract itself emits (refunds, payouts, its setup). */
+export function treasuryOwnEvents(server: rpc.Server, treasury: string): FetchEvents {
+  return contractEvents(server, [{ type: "contract", contractIds: [treasury] }]);
+}
+
+function contractEvents(server: rpc.Server, filters: rpc.Api.EventFilter[]): FetchEvents {
   return async (req, limit) => {
     const r =
       "cursor" in req

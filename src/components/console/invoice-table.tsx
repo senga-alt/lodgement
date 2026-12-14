@@ -23,7 +23,12 @@ function Received({ inv }: { inv: InvoiceView }) {
       <span>
         {inv.received} {inv.asset}
       </span>
-      {inv.excess ? <span className="text-small font-semibold text-refund">+{inv.excess} over</span> : null}
+      {inv.excess ? (
+        <span className="text-small font-semibold text-refund">
+          +{inv.excess} over
+          {inv.refunded ? <> · <span aria-hidden="true">↩</span> {inv.refunded} refunded</> : null}
+        </span>
+      ) : null}
     </span>
   );
 }

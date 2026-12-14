@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
+import { freshDb } from "./test-db";
 import { MAX_WINDOW, syncTreasury, type FetchEvents } from "./indexer";
 import { createInvoice, ensureTreasury, getInvoice, unmatchedCount, type Query } from "./ledger";
 import { parseTransfer, type RawEvent } from "./stellar";
@@ -36,9 +34,7 @@ describe("syncTreasury", () => {
   let treasuryId: string;
 
   beforeEach(async () => {
-    const db = new PGlite();
-    await db.exec(readFileSync(join(process.cwd(), "db/migrations/0001_init.sql"), "utf8"));
-    q = async (text, params) => (await db.query(text, params ?? [])).rows as never;
+    q = await freshDb();
     treasuryId = await ensureTreasury(q, { contractId: TREASURY, network: "testnet", name: "Main treasury" });
   });
 

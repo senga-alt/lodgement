@@ -1,7 +1,7 @@
 // The books: invoices, and the credits read from the chain that settle them.
 // Every function takes a query function, so the same code runs on Neon in production
 // and on PGlite (real Postgres in WebAssembly) in tests.
-import type { RawEvent, Transfer } from "./stellar";
+import type { Debit, RawEvent, Transfer } from "./stellar";
 
 export type Query = <R extends Record<string, unknown>>(text: string, params?: unknown[]) => Promise<R[]>;
 
@@ -16,6 +16,8 @@ export type InvoiceBalance = {
   received: string;
   credit_count: string;
   state: InvoiceState;
+  /** Refunded against this invoice, read from the treasury's refund events. */
+  refunded: string;
 };
 
 export type Credit = {
@@ -79,6 +81,11 @@ export async function createInvoice(
   await q(
     `update credits set invoice_id = $1
      where treasury_id = $2 and asset = $3 and muxed_id = $4::numeric and invoice_id is null`,
+    [row.id, inv.treasuryId, inv.asset, String(row.number)],
+  );
+  await q(
+    `update debits set invoice_id = $1
+     where treasury_id = $2 and asset = $3 and refund_invoice_number = $4::numeric and invoice_id is null`,
     [row.id, inv.treasuryId, inv.asset, String(row.number)],
   );
   return getInvoice(q, String(row.id));
@@ -161,6 +168,40 @@ export async function recordCredit(
   return rows[0] ? normaliseCredit(rows[0]) : null;
 }
 
+/**
+ * Record a refund or payout read from the treasury contract. Idempotent on the RPC event id.
+ * A refund is linked to the invoice its event names, in the same asset. Returns the new row,
+ * or null if it was already recorded.
+ */
+export async function recordDebit(q: Query, treasuryId: string, d: Debit, raw: RawEvent): Promise<{ id: string; invoice_id: string | null } | null> {
+  if (d.amount <= 0n) return null;
+  const num = d.invoiceNumber === null ? null : d.invoiceNumber.toString();
+  const rows = await q<{ id: string; invoice_id: string | null }>(
+    `insert into debits
+       (treasury_id, event_id, kind, tx_hash, ledger, closed_at, asset, to_address, amount, refund_invoice_number, invoice_id, raw)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+       (select id from invoices where treasury_id = $1 and asset = $7 and number::numeric = $10::numeric),
+       $11)
+     on conflict (event_id) do nothing
+     returning id, invoice_id`,
+    [treasuryId, d.eventId, d.kind, d.txHash, d.ledger, d.closedAt, d.asset, d.to, d.amount.toString(), num, JSON.stringify(raw)],
+  );
+  const r = rows[0];
+  return r ? { id: String(r.id), invoice_id: r.invoice_id === null ? null : String(r.invoice_id) } : null;
+}
+
+export type Refund = { tx_hash: string; amount: string; ledger: number; closed_at: string; to_address: string };
+
+/** Refunds made against an invoice, oldest first. */
+export async function refundsFor(q: Query, invoiceId: string): Promise<Refund[]> {
+  const rows = await q<Refund>(
+    `select tx_hash, amount, ledger, closed_at, to_address from debits
+     where invoice_id = $1 and kind = 'refund' order by ledger, id`,
+    [invoiceId],
+  );
+  return rows.map((r) => ({ ...r, amount: String(r.amount), ledger: Number(r.ledger), closed_at: new Date(String(r.closed_at)).toISOString() }));
+}
+
 /** Credits that arrived for no invoice. With W addresses this should stay at zero. */
 export async function unmatchedCount(q: Query, treasuryId: string): Promise<number> {
   const rows = await q<{ n: string }>(
@@ -180,6 +221,7 @@ function normalise(r: InvoiceBalance): InvoiceBalance {
     amount_due: String(r.amount_due),
     received: String(r.received),
     credit_count: String(r.credit_count),
+    refunded: String(r.refunded ?? "0"),
   };
 }
 

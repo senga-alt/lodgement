@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** read the treasury's refund and payout events into the books, backfilling from its deploy ledger, before RPC forgets the Dec 14 refund (~2026-12-21 22:00 UTC) (M2 item 1)
+**Next action:** refund an excess from the console, signed by the operator key, with the over-cap refusal shown in the app (M2 items 2 and 3)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -31,7 +31,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 - The landing is the starter's floor, not the designed page.
 - The landing shows the real counterfoil but keeps the starter's layout: the designed landing (carbon hero, the address anatomy, the books) is still to build. Its phone headline runs 8 lines.
 - No test wallet yet: paying needs a W-capable wallet or `scripts/pay-invoice.mjs` (M2).
-- Refunds aren't read into the books yet: invoice 4244 shows "+0.40 over" although the excess was refunded on-chain (E-004). The console says "over", never "refundable", until refunds are indexed (M2).
+- Refunds are read into the books (E-009); payouts are parsed but none has happened yet (M2 item 4).
 
 ## Claims not yet verified
 - C-1 (thesis): needs the indexer booking a payment against its invoice, with the transaction link.
