@@ -1,0 +1,16 @@
+[package]
+name = "treasury"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Lodgement treasury: one contract per business; invoices are paid to its muxed (W) addresses."
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
