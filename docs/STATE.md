@@ -3,7 +3,7 @@ _Last verified: 2026-12-14 22:35 UTC at d852da3 (+ docs)_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M0 · Rigged: done 2026-12-14, CI green (gate + contracts). Next: M1 · Walking skeleton (checkpoint 2026-12-20 21:04 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** the pay page `/pay/<number>`: amount, W address with copy and QR, live state (M1 item 5)
+**Next action:** the counterfoil (signature component) on real data, three variants at 375 and 1440, then the landing built on it (M1 item 6)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -16,6 +16,7 @@ _Last verified: 2026-12-14 22:35 UTC at d852da3 (+ docs)_
 | W payment to the treasury | `scripts/pay-invoice.mjs` → event `{amount, to_muxed_id: 4242}` | E-002 |
 | Indexer | `POST /api/sync` recorded 2 real payments into Neon; rerun added nothing; 16 tests | E-006 |
 | Console | `/console` lists invoices with derived state, creates invoices, checks for payments on open; AAA contrast, 375 and 1440 | E-007 |
+| Pay page, end to end | a real payment to 4245 turned the deployed pay page to Lodged in 5.3 s (n = 1) | E-008 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
@@ -27,7 +28,8 @@ _Last verified: 2026-12-14 22:35 UTC at d852da3 (+ docs)_
 
 ## Broken or unverified
 - The landing is the starter's floor, not the designed page.
-- No pay page yet. The landing is still the starter's floor (its signature component is a placeholder).
+- The landing is still the starter's floor (its signature component is a placeholder).
+- No test wallet yet: paying needs a W-capable wallet or `scripts/pay-invoice.mjs` (M2).
 - Refunds aren't read into the books yet: invoice 4244 shows "+0.40 over" although the excess was refunded on-chain (E-004). The console says "over", never "refundable", until refunds are indexed (M2).
 
 ## Claims not yet verified
