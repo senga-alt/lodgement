@@ -1,0 +1,6 @@
+{
+  "name": "Lodgement",
+  "thesis": "Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.",
+  "lede": "Lodgement gives each invoice its own W address on one treasury contract (Stellar Protocol 30). Every payment to that address reports the invoice id with the transfer, so Lodgement books it against the invoice and links the credit to its Stellar transaction. In development on Stellar testnet.",
+  "themeColor": "#16171a"
+}

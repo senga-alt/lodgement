@@ -27,3 +27,12 @@ next-env.d.ts
 
 # OS
 .DS_Store
+
+# Package managers and test output
+/.pnp
+.pnp.*
+.yarn/*
+/coverage
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
