@@ -25,6 +25,13 @@ Facts marked "research, 2026-12-12/13" were checked on testnet before the build 
 | Native XLM SAC (testnet) | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | `Asset.native().contractId(Networks.TESTNET)` | SEP-41 token + `transfer(from, to: MuxedAddress, amount)` | events read on testnet (research, 2026-12-13) |
 | Circle USDC SAC (testnet) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` | Circle docs, "USDC contract addresses" | SEP-41 | Horizon: issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (research, 2026-12-12) |
 
+## This project's deployments (testnet)
+| Name | Address | Deployed | Roles |
+|---|---|---|---|
+| Treasury | `CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG` | 2026-12-14, ledger ~6,252,600, wasm hash `417572d529c595ed302cd8e9dc7e0925218baaba7d889aa8e63c57ae40668312` | owner `GDG7GLNQLEJ7WVKNTPEOTRGQUKRXWDUEFLFQD4QNJMLM5JMT6U25DJCK`, operator `GDJOX4VAFL57ZZWB3O6ZSPLCMGID2TVPHSFLJ7QENLS4DIYM5I7CJMEX`, XLM refund cap 10,000,000 stroops/day |
+
+Test payer: `GDV4RCCHLOIYQ5R2TMMNOV4ITUKBTSGDRCH2CZ2EN6KQHJPYPL2OR4ZG`. Keys live in the Stellar CLI's local key store (`lodgement-owner`, `lodgement-operator`, `lodgement-payer`), never in the repo.
+
 ## Behaviour (verified on testnet)
 - A SAC `transfer` to `W…` credits the underlying `C…` contract. Event topics `[transfer, from, to (the C… address), asset]`; value `{amount, to_muxed_id}`. With no mux id the value is a bare `i128`. (research, 2026-12-12)
 - RPC `getHealth` → `ledgerRetentionWindow: 120960`, about 7 days. (research, 2026-12-12)
@@ -35,6 +42,11 @@ Facts marked "research, 2026-12-12/13" were checked on testnet before the build 
 - Varial 5.54.0 (GitHub release build) sends XLM to `W…`, but still offers a Memo button for `W…` destinations; adding a memo makes the transaction invalid. (research, 2026-12-12)
 
 ## Traps
+- soroban-sdk 30 refuses a plain `cargo build --target wasm32v1-none` ("soroban-sdk requires stellar-cli v30.0.0+ to build a contract"); build through `stellar contract build`. CI installs the CLI 30.0.1 release binary. (CI run 49407503740)
+- In tests, `env.events().all()` and `env.auths()` only hold the most recent contract call: read them before any other call, balance reads included.
+- A contract error surfaces through a client's `try_` call as the host `soroban_sdk::Error`; compare with `Error::X.into()`.
+- The CLI accepts a plain `G…` for a `MuxedAddress` argument (`--to G…`). (E-004)
+- `ScVal.toXDR("base64")` is deprecated in stellar-sdk 17.5; use `Buffer.from(v.toXDR()).toString("base64")` (identical output, checked).
 - `stellar contract init` writes `soroban-sdk = "29"`; bump to `30.0.0` by hand, or `MuxedAddress` for contracts is missing.
 - SDK 17 rewrote the XDR classes (`env.v1()` and `.switch()` are gone); older envelope-editing snippets fail.
 - `packMuxedContract` is not exported at the top level of the JS SDK. Build the 40 bytes yourself: 32-byte contract id followed by the id as a u64 big-endian.

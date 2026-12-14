@@ -28,3 +28,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 
 ## D-006 · Repository visibility · 2026-12-14 · accepted
 **Decision:** The repository is private during the build and made public before submission, as the event requires a public repository.
+
+## D-007 · Correct the refund promise · 2026-12-14 · accepted · supersedes the "Promise" line of D-003
+**Context:** The break test on "Lodgement can refund for you, but it can never empty your treasury" fails: the operator may refund up to the cap every day, so over enough days it could refund the whole balance.
+**Decision:** The public wording is "Lodgement can refund for you, within a daily cap you set. It can never pay out, raise its own cap, or replace itself." (claim C-2). The old sentence is recorded as false (C-2a) and must not be used.
+**Evidence:** contract tests and E-004, E-005.

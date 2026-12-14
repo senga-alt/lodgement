@@ -1,0 +1,15 @@
+# Keep every default rule. Stellar public addresses (G…, C…, M…, W… strkeys) are public by
+# design and appear in evidence captures; secret keys start with S and are still flagged.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Stellar public strkeys"
+regexes = ['''^[GCMW][A-Z2-7]{55}([A-Z2-7]{13})?$''']
+
+# gitleaks has no rule for Stellar secret keys (S… strkeys, 56 characters); add one.
+[[rules]]
+id = "stellar-secret-key"
+description = "Stellar secret key"
+regex = '''\bS[A-Z2-7]{55}\b'''
+keywords = ["S"]
