@@ -37,3 +37,9 @@ Append-only. To change a decision, add a new entry that supersedes it.
 ## D-008 · Postgres on Neon through the Vercel marketplace · 2026-12-14 · accepted
 **Decision:** Neon (`lodgement-db`), provisioned through the Vercel marketplace and connected to every environment of the `lodgement` project. The app uses Neon's serverless driver; migrations are plain SQL files applied with `npm run db:migrate`.
 **Alternatives:** Supabase. Not chosen: the app only needs Postgres, and Neon connects to the Vercel project in one step.
+
+## D-009 · The indexer runs on demand, with a daily backstop · 2026-12-14 · accepted
+**Context:** Vercel's Hobby plan runs crons at most once a day. RPC keeps events for about 7 days.
+**Decision:** `POST /api/sync` reads new transfers into the books whenever the pay page or the console asks, throttled to one run per 3 seconds; a daily cron (`GET /api/sync`, authorised by `CRON_SECRET`) catches anything nobody looked at. Each run reads from its cursor in windows of at most 10,000 ledgers, records each event once, and reports a gap if RPC no longer holds ledgers it never read.
+**Alternatives:** a long-running worker polling every few seconds (a second service to run and pay for); a per-minute cron (not available on the plan).
+**Consequences:** a payment nobody looks at for more than 7 days would be lost to RPC's retention, which the daily cron prevents and the gap report would expose.

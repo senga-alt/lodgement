@@ -58,7 +58,7 @@ for (let i = 0; i < 60; i++) {
 }
 if (result.status !== "SUCCESS") throw new Error(`transaction ${sent.hash}: ${result.status}`);
 
-const topic = Buffer.from(S.Address.fromString(treasury).toScVal().toXDR()).toString("base64");
+const topic = S.Address.fromString(treasury).toScVal().toXdr("base64");
 const { events } = await server.getEvents({
   startLedger: result.ledger,
   filters: [{ type: "contract", contractIds: [sac], topics: [["*", "*", topic, "*"]] }],

@@ -43,6 +43,10 @@ Test payer: `GDV4RCCHLOIYQ5R2TMMNOV4ITUKBTSGDRCH2CZ2EN6KQHJPYPL2OR4ZG`. Keys liv
 - Varial 5.54.0 (GitHub release build) sends XLM to `W…`, but still offers a Memo button for `W…` destinations; adding a memo makes the transaction invalid. (research, 2026-12-12)
 
 ## Traps
+- `getEvents` `endLedger` is **exclusive**: [6252661, 6252661) returns nothing, [6252661, 6252662) returns the payment in 6252661. Paging continues with `cursor` (and then may run past the window; drop events at or after `endLedger`). (checked 2026-12-14)
+- `getHealth` returns `latestLedger` and `oldestLedger` (retention) in one call.
+- Vercel Hobby crons run **at most once a day**, with ±59 min precision (docs, last updated 2026-07-15). The indexer runs on demand (`POST /api/sync`); the daily cron is a backstop inside RPC's 7-day retention.
+- stellar-sdk 17.5: use `xdr.ScVal.fromXdr(s, "base64")` and `v.toXdr("base64")`; `fromXDR`/`toXDR` are deprecated. `ScVal` is a union on `.type` (`"scvSymbol"`, `"scvMap"`, `"scvI128"`…) with a `.value` getter; `.switch()`/`.sym()` are gone.
 - Tests run on PGlite 0.6.3, which is PostgreSQL **19.0**; Neon runs **18.7**. Don't use anything newer than 18 in SQL: it would pass tests and fail in production. Migrations are applied to Neon with `npm run db:migrate`.
 - Neon's HTTP driver (`neon()`) runs one statement per call; multi-statement migration files go through its WebSocket `Pool` (Node 26 has a global WebSocket).
 - soroban-sdk 30 refuses a plain `cargo build --target wasm32v1-none` ("soroban-sdk requires stellar-cli v30.0.0+ to build a contract"); build through `stellar contract build`. CI installs the CLI 30.0.1 release binary. (CI run 49407503740)
@@ -63,4 +67,6 @@ Test payer: `GDV4RCCHLOIYQ5R2TMMNOV4ITUKBTSGDRCH2CZ2EN6KQHJPYPL2OR4ZG`. Keys liv
 | `STELLAR_NETWORK_PASSPHRASE` | network passphrase | `Networks.TESTNET` |
 | `TREASURY_CONTRACT_ID` | the deployed treasury `C…` | output of `stellar contract deploy` |
 | `OPERATOR_SECRET` | the operator key (refunds within the cap) | `stellar keys generate`; never commit |
-| `DATABASE_URL` | Postgres | the Vercel-connected database |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Postgres (pooled for the app, direct for migrations) | the Vercel-connected Neon database |
+| `TREASURY_START_LEDGER` | where the indexer starts when it has no cursor (just before the treasury's deploy) | 6252600 for the current treasury |
+| `CRON_SECRET` | authorises the daily cron's `GET /api/sync` | generated; never commit |
