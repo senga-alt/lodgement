@@ -1,5 +1,5 @@
 # State
-_Last verified: 2026-12-15 08:50 UTC_
+_Last verified: 2026-12-15 21:55 UTC_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M2 · Core claim: done 2026-12-15 (checkpoint was 2026-12-24). Next: M3 · UI pass (checkpoint 2026-12-26 02:26 UTC) · **Deadline:** 2026-12-29 20:00 UTC
@@ -27,6 +27,7 @@ _Last verified: 2026-12-15 08:50 UTC_
 | Accessibility | axe: 0 violations on 8 routes and states at both widths; all core flows by keyboard | E-018 |
 | README proof surface | every check and the local deploy steps run as written; clean clone: 44 + 13 tests, no keys | E-022 |
 | Demo film | 2:58, 1920x1080, 5,332 frames, −15.9 LUFS; every beat from the production take | E-024, E-025 |
+| Product pass (D-019) | pay page as one checkout sheet, stamp clear of the address, console state filters and row links; axe 0 in 14 runs; CI green on a72d688; live on production | E-027 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
