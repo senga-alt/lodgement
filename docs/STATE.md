@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** art-direction pass on the console, pay page and landing (see.md findings: the cream ground reads as a generated default; the landing lede runs ~93 characters a line), then the test wallet (M2 item 5)
+**Next action:** the test wallet on the pay page: issue a test invoice, pay it from a browser keypair funded by Friendbot (M2 item 5)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -30,7 +30,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 ## Broken or unverified
 - The landing is the starter's floor, not the designed page.
-- The landing shows the real counterfoil but keeps the starter's layout: the designed landing (carbon hero, the address anatomy, the books) is still to build. Its phone headline runs 8 lines.
+- The landing has its first screen (carbon field, thesis, two ways in, the live counterfoil); the rest of the designed landing (address anatomy, memo vs address, the books, limits) is M2 item 9.
 - No test wallet yet: paying needs a W-capable wallet or `scripts/pay-invoice.mjs` (M2).
 - Refunds and payouts are read into the books (E-009, E-012).
 

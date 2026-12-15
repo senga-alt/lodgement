@@ -2,8 +2,8 @@
 
 > Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 
-Lodgement gives each invoice its own W address on one treasury contract (Stellar Protocol 30). Every payment to that address reports the invoice id with the transfer, so Lodgement books it against the invoice and links the credit to its Stellar transaction. In development on Stellar testnet.
+Each invoice gets its own W address on one treasury contract. A payment to it reports the invoice number with the transfer, so it's booked with no memo, and every credit links to its Stellar transaction.
 
 ## Status
 
-In development during Stellar Hacks: Full Orbit (build window 2026-12-14 to 2026-12-29). Contract ids, transaction hashes and the live app are listed in the repository README as each is verified.
+In development during Stellar Hacks: Full Orbit (build window 2026-12-14 to 2026-12-29), on Stellar testnet. Contract ids, transaction hashes and the live app are listed in the repository README as each is verified.

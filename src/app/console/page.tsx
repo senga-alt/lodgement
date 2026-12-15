@@ -57,7 +57,7 @@ async function Books() {
     <section aria-labelledby="books" className="space-y-4">
       <h2 id="books" className="sr-only">The books</h2>
       <dl className="grid grid-cols-3 overflow-hidden rounded-lg border border-divider bg-surface-raised">
-        <div className={`p-4 ${unmatched === 0 ? "bg-accent text-on-accent" : "bg-await text-on-await"}`}>
+        <div className={`p-4 ${unmatched === 0 ? "bg-accent-wash text-accent" : "bg-await text-on-await"}`}>
           <dt className="text-label font-semibold uppercase tracking-wider">Unmatched credits</dt>
           <dd className="mt-1 font-display text-h1 font-black [font-stretch:62%]">{unmatched}</dd>
         </div>

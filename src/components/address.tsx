@@ -14,7 +14,7 @@ export function AddressTail({ address }: { address: string }) {
   );
 }
 
-export function AddressFull({ address, label }: { address: string; label: string }) {
+export function AddressFull({ address, label, primary = false }: { address: string; label: string; primary?: boolean }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
       {/* Two chunks: the treasury's part, then the invoice id and checksum, never split. */}
@@ -25,7 +25,7 @@ export function AddressFull({ address, label }: { address: string; label: string
           <span className="text-text">{address.slice(66)}</span>
         </span>
       </code>
-      <CopyButton value={address} label={label} />
+      <CopyButton value={address} label={label} primary={primary} text={primary ? "Copy address" : "Copy"} />
     </div>
   );
 }
