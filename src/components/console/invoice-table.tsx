@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { InvoiceView } from "@/lib/books";
 import { AddressTail } from "../address";
 import { StateTag } from "../state-tag";
+import { RefundButton } from "./refund-button";
 
 function Received({ inv }: { inv: InvoiceView }) {
   if (inv.state === "part_paid") {
@@ -29,6 +30,7 @@ function Received({ inv }: { inv: InvoiceView }) {
           {inv.refunded ? <> · <span aria-hidden="true">↩</span> {inv.refunded} refunded</> : null}
         </span>
       ) : null}
+      {inv.excessOutstanding ? <RefundButton number={inv.number} amount={inv.excessOutstanding} asset={inv.asset} /> : null}
     </span>
   );
 }

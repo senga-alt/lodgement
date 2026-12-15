@@ -3,6 +3,9 @@ import { serverConfig, TESTNET_ASSETS } from "./config";
 import { db } from "./db";
 import { creditsFor, ensureTreasury, findInvoice, latestLodgement, refundsFor, type InvoiceBalance } from "./ledger";
 import { formatAmount } from "./money";
+import { planRefund } from "./refund-plan";
+import { syncNow } from "./sync";
+import { readRefundCap, sendRefund } from "./treasury-client";
 import { invoiceAddress } from "./stellar";
 
 export async function currentBooks() {
@@ -98,4 +101,80 @@ export async function readLatestCounterfoil(): Promise<{ invoice: InvoiceView; c
   const credit = found?.credits.find((c) => c.tx === latest.credit.tx_hash);
   if (!found || !credit) return null;
   return { invoice: found.invoice, credit, treasury: config.treasury, readAt: new Date().toISOString() };
+}
+
+export type RefundOutcome =
+  | { status: "sent"; tx: string; explorer: string; amount: string; to: string }
+  | { status: "refused"; code: string; message: string; capLeft?: string }
+  | { status: "not_allowed"; message: string }
+  | { status: "in_progress"; message: string };
+
+/**
+ * Refund an invoice's outstanding excess to the address that paid it. The books are brought
+ * up to date from the chain first, so a refund already made is never repeated; one request
+ * per invoice runs at a time.
+ */
+export async function requestRefund(number: bigint): Promise<RefundOutcome> {
+  const { q, treasuryId } = await currentBooks();
+  await syncNow(0);
+
+  const row = await findInvoice(q, treasuryId, number);
+  if (!row) return { status: "not_allowed", message: `No invoice ${number}.` };
+  const payers = (await creditsFor(q, row.id)).map((c) => c.from_address);
+  const plan = planRefund({ amountDue: BigInt(row.amount_due), received: BigInt(row.received), refunded: BigInt(row.refunded ?? "0"), payers });
+  if (!plan.ok) return { status: "not_allowed", message: plan.message };
+
+  // A request stuck as pending (a crash mid-refund) stops blocking after two minutes; the
+  // sync above has already booked anything it sent.
+  await q(
+    `update refund_requests set status = 'failed', detail = 'stale', finished_at = now()
+     where invoice_id = $1 and status = 'pending' and created_at < now() - interval '2 minutes'`,
+    [row.id],
+  );
+  let requestId: string;
+  try {
+    const [r] = await q<{ id: string }>(
+      `insert into refund_requests (invoice_id, amount, to_address) values ($1, $2, $3) returning id`,
+      [row.id, plan.amount.toString(), plan.to],
+    );
+    requestId = String(r.id);
+  } catch (e) {
+    if ((e as { code?: string }).code === "23505") return { status: "in_progress", message: "A refund for this invoice is already being sent." };
+    throw e;
+  }
+
+  const finish = (status: string, tx: string | null, detail: string | null) =>
+    q(`update refund_requests set status = $2, tx_hash = $3, detail = $4, finished_at = now() where id = $1`, [requestId, status, tx, detail]);
+  try {
+    const result = await sendRefund({ invoiceNumber: number, asset: row.asset, to: plan.to, amount: plan.amount });
+    if (result.status === "refused") {
+      await finish("refused", null, result.code);
+      let capLeft: string | undefined;
+      try {
+        const { cap, refundedToday } = await readRefundCap(row.asset);
+        capLeft = formatAmount(cap > refundedToday ? cap - refundedToday : 0n);
+      } catch {
+        capLeft = undefined;
+      }
+      return { status: "refused", code: result.code, message: result.message, capLeft };
+    }
+    await syncNow(0); // book the refund from the chain before releasing the guard
+    await finish("sent", result.tx, null);
+    return {
+      status: "sent",
+      tx: result.tx,
+      explorer: `https://stellar.expert/explorer/testnet/tx/${result.tx}`,
+      amount: formatAmount(plan.amount),
+      to: plan.to,
+    };
+  } catch (e) {
+    await finish("failed", null, (e as Error).message.slice(0, 300));
+    throw e;
+  }
+}
+
+/** Today's refund cap for an invoice's asset, as the contract counts it. */
+export async function refundCapFor(asset: string) {
+  const { cap, refundedToday } = await readRefundCap(asset);
+  return { cap: formatAmount(cap), refundedToday: formatAmount(refundedToday), left: formatAmount(cap > refundedToday ? cap - refundedToday : 0n) };
 }
