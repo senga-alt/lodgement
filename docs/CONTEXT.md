@@ -45,6 +45,7 @@ Test payer: `GDV4RCCHLOIYQ5R2TMMNOV4ITUKBTSGDRCH2CZ2EN6KQHJPYPL2OR4ZG`. Keys liv
 - Varial 5.54.0 (GitHub release build) sends XLM to `W…`, but still offers a Memo button for `W…` destinations; adding a memo makes the transaction invalid. (research, 2026-12-12)
 
 ## Traps
+- Friendbot and the testnet RPC both answer browsers from any origin (`access-control-allow-origin: *`, checked 2026-12-15), so the test wallet runs entirely client-side.
 - A contract refusal shows up in simulation as `HostError: Error(Contract, #N)` (our `RefundCapExceeded` is #2); nothing is submitted. Read the cap with simulated view calls `refund_cap(asset)` and `refunded_today(asset)`: the contract's "today" is the ledger's UTC day.
 - The treasury's own events (verified on testnet): `refund` topics `[refund, invoice_id u64, asset]` with data `{amount, to}`; `payout` topics `[payout, asset]` with data `{amount, to}`; it also emits `operator_set {operator}` and `refund_cap_set [asset] {cap}`. `to` decodes as a string address (G, M, C or W).
 - `POST /api/sync` returns the credits stream's result with `recorded` = credits + treasury events; the treasury stream's own result is under `treasuryEvents`.

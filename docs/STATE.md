@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** the test wallet on the pay page: issue a test invoice, pay it from a browser keypair funded by Friendbot (M2 item 5)
+**Next action:** the memo refusal in the app: "Try it with a memo" sends the same transfer with a memo and shows the network refusing it (M2 item 6, verifies C-3 in the window)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -19,6 +19,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 | Pay page, end to end | a real payment to 4245 turned the deployed pay page to Lodged in 5.3 s (n = 1) | E-008 |
 | Counterfoil on the landing | server-rendered from the books; production first-screen audit: no FAIL, visible in 1.3–2.2 s | D-011 |
 | Refund from the console | 4246 excess refunded and booked (E-010); over-cap refusal on the deployed console, balance unchanged (E-011) | E-010, E-011 |
+| Test wallet | production, cold browser: landing to Lodged in 23.1 s, no wallet installed | E-013 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
@@ -31,7 +32,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 ## Broken or unverified
 - The landing is the starter's floor, not the designed page.
 - The landing has its first screen (carbon field, thesis, two ways in, the live counterfoil); the rest of the designed landing (address anatomy, memo vs address, the books, limits) is M2 item 9.
-- No test wallet yet: paying needs a W-capable wallet or `scripts/pay-invoice.mjs` (M2).
+- The test wallet pays XLM invoices only; USDC is undecided (M2 item 8).
 - Refunds and payouts are read into the books (E-009, E-012).
 
 ## Claims not yet verified
