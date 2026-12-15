@@ -1,5 +1,6 @@
 # Plan
 Build window: 2026-12-14 16:00 UTC → 2026-12-29 20:00 UTC
+Submitted: 2026-12-15 on DoraHacks (Stellar Hacks: Full Orbit), at commit 6dc9e99. The repo is judged as it stands at the deadline (2026-12-29 20:00 UTC).
 Started: 2026-12-14 21:47 UTC
 Deadline source: Stellar Hacks: Full Orbit rules on DoraHacks ("The DoraHacks countdown is the official clock. Late submissions are not accepted."). Buffer: 10% of the window, at least 2 hours and at most 24. Freeze: 80% of the window, or 48 hours before the deadline, whichever is later.
 

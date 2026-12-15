@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 08:50 UTC_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M2 · Core claim: done 2026-12-15 (checkpoint was 2026-12-24). Next: M3 · UI pass (checkpoint 2026-12-26 02:26 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** the owner reviews the film (internal/film/film/lodgement-master.mp4) and uploads it; then link it from the README, run `/benchmark`, and do the owner VoiceOver spot-check that closes M3. After 00:00 UTC refund the rest of 4254 and 4247
+**Next action:** submitted 2026-12-15 (D-018). Until the deadline, only fixes that keep the demo path working; every push to `main` is what judges will see. Owner checks: phone on mobile data, VoiceOver pass, a first-time user. After 00:00 UTC refund the rest of 4254 and 4247
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
