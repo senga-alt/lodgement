@@ -231,6 +231,42 @@ fn the_operator_cannot_raise_its_own_cap() {
 }
 
 #[test]
+fn the_operator_cannot_replace_itself() {
+    let s = setup();
+    let successor = Address::generate(&s.env);
+
+    let r = s
+        .client
+        .mock_auths(&[MockAuth {
+            address: &s.operator,
+            invoke: &MockAuthInvoke {
+                contract: &s.treasury,
+                fn_name: "set_operator",
+                args: (successor.clone(),).into_val(&s.env),
+                sub_invokes: &[],
+            },
+        }])
+        .try_set_operator(&successor);
+    assert!(r.is_err());
+
+    let r = s
+        .client
+        .mock_auths(&[MockAuth {
+            address: &s.operator,
+            invoke: &MockAuthInvoke {
+                contract: &s.treasury,
+                fn_name: "revoke_operator",
+                args: ().into_val(&s.env),
+                sub_invokes: &[],
+            },
+        }])
+        .try_revoke_operator();
+    assert!(r.is_err());
+
+    assert_eq!(s.client.operator(), Some(s.operator.clone()));
+}
+
+#[test]
 fn the_owner_pays_a_suppliers_invoice_address() {
     let s = setup();
     // A supplier's own treasury contract; its invoice 77 is a W address on it.

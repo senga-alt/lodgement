@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-15 06:40 UTC at 36be532_
+_Last verified: 2026-12-15 08:50 UTC_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M2 · Core claim: done 2026-12-15 (checkpoint was 2026-12-24). Next: M3 · UI pass (checkpoint 2026-12-26 02:26 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** owner VoiceOver spot-check closes M3; then M4 proof surface (README with contract ids and transaction hashes, claims re-checked, the video); after 00:00 UTC refund the rest of 4254 and 4247
+**Next action:** owner VoiceOver spot-check closes M3; M4: the README proof surface is done (E-022); next the demo video, then `/benchmark`; after 00:00 UTC refund the rest of 4254 and 4247
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -25,6 +25,7 @@ _Last verified: 2026-12-15 06:40 UTC at 36be532_
 | Refunds in instalments | 4254: 0.50 of 1.20 refunded to the last payer within the cap; the rest waits for the reset | E-016 |
 | USDC | invoice 4257 lodged in USDC; production cold browser: USDC test invoice to Lodged in 27.8 s | E-017 |
 | Accessibility | axe: 0 violations on 8 routes and states at both widths; all core flows by keyboard | E-018 |
+| README proof surface | every check and the local deploy steps run as written; clean clone: 44 + 13 tests, no keys | E-022 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
@@ -35,14 +36,13 @@ _Last verified: 2026-12-15 06:40 UTC at 36be532_
 | Treasury | Stellar testnet | `CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG` (balance 6.00 XLM) | 2026-12-14 22:30 UTC |
 
 ## Broken or unverified
-- The landing is the starter's floor, not the designed page.
+- The demo treasury's USDC refund cap is 0, so a USDC excess can't be refunded until the owner sets one (stated in the README limits).
 - The landing is designed end to end (D-012); production audit: no FAIL lines, tap targets pass, counterfoil visible in 1.5–2.0 s.
 - The test wallet pays XLM and USDC invoices; USDC depends on testnet exchange liquidity, with an XLM fallback (D-014).
 - Refunds and payouts are read into the books (E-009, E-012).
 
 ## Claims not yet verified
-- C-1 (thesis): needs the indexer booking a payment against its invoice, with the transaction link.
-- C-3 (memo refused): needs in-window reproduction.
+- None open; all public claims (C-1 to C-20) are verified. Re-check them the day the repo goes public.
 
 ## Open questions
 - Invoice 4252 was paid by the owner testing the live site (2026-12-15 00:41 UTC); it is team usage, not outside usage.

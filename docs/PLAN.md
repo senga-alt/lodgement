@@ -50,7 +50,10 @@ Order matters: item 1 first, because RPC forgets the Dec 14 refund around 2026-1
 - [x] **Motion.** The counterfoil's arrival (fill, strike, stamp) on the landing; a payment landing on the pay page moves the state with intent; nothing moves under reduced motion. — done when frames are captured with and without reduced motion — done 2026-12-15: deterministic frames (every animation paused and stepped) on the landing and a settled pay page: fill 0.5–1.67 s, strike 1.4 s, Lodged 1.55 s, stamp 1.75 s, and a new 3 px thump of the stub at 1.92 s; under reduced motion 0 animations run and the final state shows at once (E-020)
 - [x] **First paint.** (qualified) The counterfoil once took 2.75 s on tablet; three font families load first. Check `next/font` preload and weights. — done when the production audit shows the signature visible under 2.5 s at every width, three runs — 2026-12-15: 11 of 12 under 2.5 s (1.17–2.17 s); one tablet run 2.78 s. Traced to connection setup on the measuring network, not the app: Vercel serves the landing from its London edge cache (`x-vercel-cache: HIT`, `lhr1`), first byte 0.48 s on a warm connection (0.17 s after TLS), while the slow request spent 1.69 s on the TLS handshake alone. The page is 11 KB HTML, 11 KB CSS, 149 KB JS (E-021)
 ### M4 · Proof surface
-- [ ] Placeholder.
+- [x] README as the proof surface: thesis, judges' path, contract ids and transaction hashes with durable captures, read-only checks, clean-clone tests, architecture, limits, local run — done: every step run as written (E-022); new claims C-15 to C-20
+- [ ] Every claim re-checked against live state on the day the repo goes public
+- [ ] Demo video recorded on the finished UI, linked from the README with chapters
+- [ ] `/benchmark` run; its top fixes done or recorded
 
 ## Cut list
 Things deliberately not being built. Each entry links the DECISIONS entry that cut it.
