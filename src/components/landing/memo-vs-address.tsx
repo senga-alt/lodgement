@@ -14,32 +14,37 @@ export function MemoVsAddress({ latest }: { latest: CounterfoilData }) {
     <Section
       id="memo"
       tone="carbon"
-      eyebrow="Why not a memo"
       title="A memo can be forgotten. An address can't."
       lede="Before Protocol 30, a payment to a shared address named its invoice in a memo, and a forgotten memo left the money unmatched. On a payment to a contract, the network won't take a memo at all."
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <article aria-labelledby="memo-way" className={`${card} bg-accent-deep`}>
-          <p className="text-label font-bold uppercase tracking-[0.14em] text-on-accent-muted">The memo way · tested 15 Dec 2026</p>
-          <h3 id="memo-way" className="mt-3 font-display text-h2 font-black [font-stretch:68%]">
+        <article aria-labelledby="memo-way" className={`${card} relative bg-paper text-text`}>
+          <p className="text-small font-semibold text-text-muted">The memo way, tested 15 Dec 2026</p>
+          <h3 id="memo-way" className="mt-2 font-display text-h2 font-black text-refused [font-stretch:68%]">
             Refused by the network
           </h3>
-          <dl className={`${rows} border-on-accent-muted/40`}>
-            <div className="flex justify-between gap-4"><dt className="text-on-accent-muted">To</dt><dd>Invoice 4250&apos;s address</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-on-accent-muted">Memo</dt><dd className="font-semibold">INV 4250</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-on-accent-muted">Answer</dt><dd className="font-semibold">txSorobanInvalid (−17)</dd></div>
+          <span
+            aria-hidden="true"
+            className="absolute top-5 right-5 -rotate-6 rounded-md border-[3px] border-refused px-2 py-0.5 font-display text-h3 font-black tracking-[0.08em] text-refused uppercase mix-blend-multiply [font-stretch:72%]"
+          >
+            Refused
+          </span>
+          <dl className={`${rows} border-divider`}>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">To</dt><dd>Invoice 4250&apos;s address</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">Memo</dt><dd className="font-semibold">INV 4250</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">Answer</dt><dd className="font-semibold text-refused">txSorobanInvalid (−17)</dd></div>
           </dl>
           <p className="mt-4 text-small">
             It never reached the ledger. The transaction{" "}
-            <a href={`https://stellar.expert/explorer/testnet/tx/${REFUSED}`} target="_blank" rel="noreferrer" className="font-mono font-semibold underline underline-offset-4">
+            <a href={`https://stellar.expert/explorer/testnet/tx/${REFUSED}`} target="_blank" rel="noreferrer" className="font-mono font-semibold text-accent underline underline-offset-4">
               {short(REFUSED)} ↗<span className="sr-only"> (the explorer finds no such transaction; opens in a new tab)</span>
             </a>{" "}
-            isn&apos;t on it. Try it yourself on any pay page.
+            isn&apos;t on it. Try it yourself on the pay page of any unpaid invoice.
           </p>
         </article>
         <article aria-labelledby="address-way" className={`${card} bg-paper text-text`}>
-          <p className="text-label font-bold uppercase tracking-[0.14em] text-accent">The address way · live</p>
-          <h3 id="address-way" className="mt-3 font-display text-h2 font-black [font-stretch:68%]">
+          <p className="text-small font-semibold text-text-muted">The address way, live</p>
+          <h3 id="address-way" className="mt-2 font-display text-h2 font-black [font-stretch:68%]">
             Invoice {invoice.number} lodged
           </h3>
           <dl className={`${rows} border-divider`}>

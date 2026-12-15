@@ -72,3 +72,13 @@ Type: Anybody (condensed) for headings and numbers, Figtree for text, JetBrains 
 **Evidence:** The testnet exchange has an XLM/USDC pool for Circle's testnet USDC (Horizon `paths/strict-send`: 50 XLM → 117.56 USDC, 2026-12-15). A fresh wallet added the trustline and swapped for exactly 1.00 USDC in one classic transaction, then paid invoice 4257's W address through the USDC asset contract: the event carried `to_muxed_id: 4257` and the books lodged it with no USDC-specific code (E-017).
 **Decision:** The test wallet pays USDC invoices (trustline + exact-amount path payment, then the transfer); the landing's test invoice is USDC. If the exchange can't fill the swap, the wallet says so and offers an XLM test invoice instead.
 **Consequences:** The USDC path depends on testnet exchange liquidity we don't control; the XLM fallback keeps the judge path working without it. USDC adds one transaction: 27.8 s landing to Lodged on production, against 19–25 s for XLM (single runs).
+
+## D-015 · Polish after the first design critique · 2026-12-15 · accepted (owner chose the scope)
+**Context:** A dual-agent critique (design review plus detector) scored 24/40 and found 6 P1 issues, all where money moves. Snapshot: `.impeccable/critique/2026-12-15T06-46-56Z__src-app-page-tsx.md` (private).
+**Decisions:**
+- The pay page changes with the invoice. Unpaid: amount (what's left, if part-paid), the test wallet, the address, the status, the QR, and the memo trial collapsed. Settled: "Paid in full", the payments, the address folded away, and the invoice's own counterfoil with its stamp; nothing asks for money. When an invoice settles while the page is open, the counterfoil scrolls into view and is announced.
+- On the testnet pay page the test wallet is the one filled primary; "Copy address" is an outline button.
+- The console reads today's refund cap with the page: a refund the cap won't allow shows as "X to refund after 00:00 UTC", not a button; the dialog sends nothing until the cap and the payer are known; the irreversible button is umber.
+- Every credit in the console links to its transaction.
+- The console says it is a public testnet demo with a shared refund cap; test invoices from the landing fold into their own group.
+- No eyebrow labels above headings anywhere (an Impeccable craft-floor ban).

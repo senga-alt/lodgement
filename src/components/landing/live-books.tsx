@@ -7,7 +7,6 @@ export function LiveBooks({ movements, unmatched, readAt }: { movements: Movemen
   return (
     <Section
       id="books"
-      eyebrow="The books"
       title="Evidence, reconciled."
       lede="The treasury's latest money in and out, read from the chain. Every line links to the transaction that proves it."
     >

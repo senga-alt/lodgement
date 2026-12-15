@@ -9,7 +9,7 @@ export function Steps() {
     ["It lodges itself", "The transfer arrives carrying to_muxed_id. Lodgement books it against the invoice and keeps the proof."],
   ];
   return (
-    <Section id="how" eyebrow="How it works" title="Three steps, no reconciliation." tone="carbon">
+    <Section id="how" title="Three steps, no reconciliation." tone="carbon">
       <ol className="grid gap-8 md:grid-cols-3">
         {steps.map(([h, p], i) => (
           <li key={h} className="border-t-2 border-on-accent pt-4">
@@ -35,7 +35,7 @@ export function Limits() {
     ["USDC goes through an exchange", "A USDC test payment swaps testnet XLM on the testnet exchange. If that can't fill, the page offers an XLM invoice."],
   ];
   return (
-    <Section id="limits" eyebrow="Limits, stated" title="What this is, and isn't yet.">
+    <Section id="limits" title="What this is, and isn't yet.">
       <dl className="grid border-t-2 border-text sm:grid-cols-2 lg:grid-cols-3">
         {limits.map(([k, v]) => (
           <div key={k} className="border-b border-divider py-5 sm:pr-6">

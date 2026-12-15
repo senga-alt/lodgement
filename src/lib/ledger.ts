@@ -231,6 +231,18 @@ export async function listDebits(q: Query, treasuryId: string, limit = 50): Prom
   }));
 }
 
+/** Every lodged credit's transaction, by invoice number, oldest first. */
+export async function creditTxsByInvoice(q: Query, treasuryId: string): Promise<Record<string, { tx: string; amount: string }[]>> {
+  const rows = await q<{ number: string; tx_hash: string; amount: string }>(
+    `select i.number::text as number, c.tx_hash, c.amount from credits c join invoices i on i.id = c.invoice_id
+     where c.treasury_id = $1 order by c.ledger, c.id`,
+    [treasuryId],
+  );
+  const out: Record<string, { tx: string; amount: string }[]> = {};
+  for (const r of rows) (out[String(r.number)] ??= []).push({ tx: r.tx_hash, amount: String(r.amount) });
+  return out;
+}
+
 export type Movement = {
   kind: "payment" | "refund" | "payout";
   tx_hash: string;

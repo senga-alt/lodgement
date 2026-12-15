@@ -6,8 +6,9 @@ import { InvoiceForm } from "@/components/console/invoice-form";
 import { InvoiceTable } from "@/components/console/invoice-table";
 import { SyncStatus } from "@/components/console/sync-status";
 import { MoneyOut } from "@/components/console/money-out";
-import { currentBooks, invoiceView, readMoneyOut, type MoneyOutView } from "@/lib/books";
-import { listInvoices, unmatchedCount } from "@/lib/ledger";
+import { currentBooks, invoiceView, readMoneyOut, refundCapFor, type MoneyOutView } from "@/lib/books";
+import { TESTNET_ASSETS } from "@/lib/config";
+import { creditTxsByInvoice, listInvoices, unmatchedCount } from "@/lib/ledger";
 
 export const metadata: Metadata = { title: "Invoices · Lodgement console" };
 
@@ -19,13 +20,16 @@ export default function ConsolePage() {
           <Link href="/" className="font-display text-h3 font-black uppercase tracking-wide [font-stretch:70%]">
             Lodgement
           </Link>
-          <span className="text-small font-semibold text-text-muted">Main treasury · Stellar testnet</span>
+          <span className="text-small font-semibold text-text-muted">Main treasury · Stellar testnet · public demo</span>
         </div>
       </header>
       <main className="mx-auto max-w-page space-y-8 px-4 py-8 sm:px-8">
         <div>
           <h1 className="font-display text-h1 font-black [font-stretch:68%]">Invoices</h1>
           <p className="mt-2 text-text-muted">Each invoice is its own W address. A payment to it is matched by the address, with no memo.</p>
+          <p className="mt-2 text-small text-text-muted">
+            This is a public demo on Stellar testnet: anyone can issue invoices and send refunds here, so today&apos;s refund cap is shared.
+          </p>
         </div>
         <InvoiceForm />
         <Suspense fallback={<p className="text-text-muted">Reading the books…</p>}>
@@ -39,8 +43,20 @@ export default function ConsolePage() {
 async function readBooks() {
   try {
     const { q, treasuryId, config } = await currentBooks();
-    const [rows, unmatched, moneyOut] = await Promise.all([listInvoices(q, treasuryId), unmatchedCount(q, treasuryId), readMoneyOut()]);
-    return { invoices: rows.map((r) => invoiceView(r, config.treasury)), unmatched, moneyOut: moneyOut as MoneyOutView[] };
+    const [rows, unmatched, moneyOut, proofs] = await Promise.all([
+      listInvoices(q, treasuryId),
+      unmatchedCount(q, treasuryId),
+      readMoneyOut(),
+      creditTxsByInvoice(q, treasuryId),
+    ]);
+    // Today's refund cap per asset, as the contract counts it; unknown if the read fails.
+    const capLeft: Record<string, string | null> = {};
+    await Promise.all(
+      Object.entries(TESTNET_ASSETS).map(async ([code, id]) => {
+        capLeft[code] = await refundCapFor(id).then((c) => c.left).catch(() => null);
+      }),
+    );
+    return { invoices: rows.map((r) => invoiceView(r, config.treasury)), unmatched, moneyOut: moneyOut as MoneyOutView[], proofs, capLeft };
   } catch (err) {
     console.error("console read failed", err);
     return null;
@@ -51,7 +67,7 @@ async function Books() {
   await connection();
   const books = await readBooks();
   if (!books) return <p className="font-semibold text-refused">Couldn&apos;t read the books just now. Reload to try again.</p>;
-  const { invoices, unmatched, moneyOut } = books;
+  const { invoices, unmatched, moneyOut, proofs, capLeft } = books;
   const lodged = invoices.filter((i) => i.state === "lodged" || i.state === "overpaid").length;
   return (
     <section aria-labelledby="books" className="space-y-4">
@@ -71,7 +87,7 @@ async function Books() {
         </div>
       </dl>
       <SyncStatus readAt={new Date().toISOString()} />
-      <InvoiceTable invoices={invoices} />
+      <InvoiceTable invoices={invoices} proofs={proofs} capLeft={capLeft} />
       <MoneyOut rows={moneyOut} />
     </section>
   );

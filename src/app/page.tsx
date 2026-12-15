@@ -27,8 +27,7 @@ export default async function Home() {
       </header>
       <main className="mx-auto grid max-w-page gap-12 px-4 pt-6 pb-20 sm:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:pt-12">
         <div>
-          <p className="text-label font-bold uppercase tracking-[0.14em] text-on-accent-muted">Stellar Protocol 30 · testnet</p>
-          <h1 className="mt-5 font-display text-[clamp(1.85rem,1.2rem+2.6vw,3.6rem)] leading-[1.02] font-[760] tracking-[-0.01em] text-balance [font-stretch:66%]">
+          <h1 className="font-display text-[clamp(1.85rem,1.2rem+2.6vw,3.6rem)] leading-[1.02] font-[760] tracking-[-0.01em] text-balance [font-stretch:66%]">
             {site.thesis}
           </h1>
           <p className="mt-6 max-w-[38ch] text-lede text-pretty text-on-accent-muted">{site.lede}</p>
@@ -41,7 +40,7 @@ export default async function Home() {
               Open the console
             </Link>
           </div>
-          <p className="mt-4 text-small text-on-accent-muted">No wallet needed: the pay page can make a test wallet for you.</p>
+          <p className="mt-4 text-small text-on-accent-muted">Runs on Stellar testnet (Protocol 30). No wallet needed: the pay page can make a test wallet for you.</p>
         </div>
         <Signature />
       </main>

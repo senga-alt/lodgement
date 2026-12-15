@@ -7,7 +7,6 @@ export function Anatomy({ treasury, invoiceAddress, number }: { treasury: string
   return (
     <Section
       id="address"
-      eyebrow="Read the address"
       title="The invoice number is written into the address."
       lede="Protocol 30 added W addresses: a contract's address plus a 64-bit number. Lodgement gives every invoice its own. A wallet pays it like any address, and the number arrives with the money."
     >

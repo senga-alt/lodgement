@@ -25,7 +25,7 @@ export function AddressFull({ address, label, primary = false }: { address: stri
           <span className="text-text">{address.slice(66)}</span>
         </span>
       </code>
-      <CopyButton value={address} label={label} primary={primary} text={primary ? "Copy address" : "Copy"} />
+      <CopyButton value={address} label={label} primary={primary} text="Copy address" />
     </div>
   );
 }

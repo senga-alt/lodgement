@@ -29,6 +29,7 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
   const [payer, setPayer] = useState<string | null>(null);
   const [cap, setCap] = useState<Cap | null>(null);
   const [readFailed, setReadFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
@@ -37,6 +38,7 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
     setPayer(null);
     setCap(null);
     setReadFailed(false);
+    setLoaded(false);
     dialog.current?.showModal();
     try {
       const [inv, c] = await Promise.all([
@@ -48,6 +50,8 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
       setCap(c);
     } catch {
       setReadFailed(true);
+    } finally {
+      setLoaded(true);
     }
   }
 
@@ -111,6 +115,11 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
               </p>
             </>
           )}
+          {loaded && !payer && !outcome ? (
+            <p className="font-semibold text-refused">
+              This excess spans payments from more than one address, so Lodgement can&apos;t tell whose it is. Refund it by hand.
+            </p>
+          ) : null}
           <div aria-live="polite">
             {outcome?.status === "sent" && (
               <p className="font-semibold">
@@ -137,8 +146,13 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
               {outcome || capLeft === 0n ? "Close" : "Cancel"}
             </button>
             {!outcome && capLeft !== 0n && (
-              <button type="button" onClick={send} disabled={busy} className={`${btn} bg-text text-surface hover:bg-accent-deep`}>
-                {busy ? "Sending refund…" : `Send ${fmt(now)} ${asset}`}
+              <button
+                type="button"
+                onClick={send}
+                disabled={busy || !loaded || !payer}
+                className={`${btn} bg-refund text-paper hover:brightness-90`}
+              >
+                {busy ? "Sending refund…" : !loaded ? "Reading the cap…" : `Send ${fmt(now)} ${asset} back`}
               </button>
             )}
           </div>

@@ -9,10 +9,11 @@ export function MemoTry({ number, address }: { number: string; address: string }
   const [state, setState] = useState<{ busy: boolean; outcome?: MemoOutcome; error?: string }>({ busy: false });
   const memo = `INV ${number}`;
   return (
-    <section aria-labelledby="memo-try" className="rounded-lg border border-divider bg-surface-raised p-4 sm:p-6">
-      <h2 id="memo-try" className="font-display text-h3 font-bold [font-stretch:72%]">
-        Why the address, not a memo?
-      </h2>
+    <details className="group rounded-lg border border-divider bg-surface-raised p-4 sm:p-6">
+      <summary className="cursor-pointer list-none font-display text-h3 font-bold [font-stretch:72%] [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true" className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>
+        What happens with a memo?
+      </summary>
       <p className="mt-2 text-small text-text-muted">
         Before Protocol 30, a payment named its invoice in a memo, and a forgotten memo left the money unmatched. Try it: this sends a
         1-stroop test payment to invoice {number} with the memo &ldquo;{memo}&rdquo;, from the same test wallet.
@@ -35,7 +36,7 @@ export function MemoTry({ number, address }: { number: string; address: string }
       </button>
       <div aria-live="polite">
         {state.outcome?.refused ? (
-          <div className="mt-4 border-l-4 border-refused pl-3">
+          <div className="mt-4 rounded-md border-2 border-refused p-3">
             <p className="font-semibold text-refused">
               Refused by the network: {state.outcome.codeName} ({state.outcome.code}). It never reached the ledger; nothing moved.
             </p>
@@ -60,6 +61,6 @@ export function MemoTry({ number, address }: { number: string; address: string }
         ) : null}
         {state.error ? <p className="mt-4 font-semibold text-refused">{state.error}</p> : null}
       </div>
-    </section>
+    </details>
   );
 }

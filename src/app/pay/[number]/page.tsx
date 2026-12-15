@@ -3,11 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import QRCode from "qrcode";
-import { AddressFull } from "@/components/address";
-import { PayLive } from "@/components/pay/pay-live";
-import { MemoTry } from "@/components/pay/memo-try";
-import { TestWallet } from "@/components/pay/test-wallet";
+import { PayView } from "@/components/pay/pay-view";
 import { parseInvoiceNumber, readInvoice } from "@/lib/books";
+import { serverConfig } from "@/lib/config";
 
 type Props = { params: Promise<{ number: string }> };
 
@@ -57,64 +55,19 @@ async function load(number: bigint) {
 }
 
 async function Invoice({ found }: { found: NonNullable<Awaited<ReturnType<typeof readInvoice>>> }) {
-  const { invoice } = found;
-  const qr = await QRCode.toString(invoice.address, {
+  const { treasury, treasuryName } = serverConfig();
+  const qr = await QRCode.toString(found.invoice.address, {
     type: "svg",
     margin: 1,
     errorCorrectionLevel: "M",
     color: { dark: "#11131a", light: "#fbf9f4" },
   });
-
   return (
-    // Phone: invoice → address → status → QR (you can't scan your own screen).
-    // Desktop: the status gets its own column beside the invoice.
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start">
-      <section aria-labelledby="pay" className="space-y-6">
-        <div>
-          <p className="text-label font-semibold uppercase tracking-wider text-text-muted">Invoice</p>
-          <h1 id="pay" className="font-display text-display font-black [font-stretch:62%]">
-            #{invoice.number}
-          </h1>
-          {invoice.description ? <p className="mt-1 text-lede text-text-muted">{invoice.description}</p> : null}
-        </div>
-        <p className="font-display text-h1 font-black [font-stretch:68%]">
-          <span className="sr-only">Amount due: </span>
-          {invoice.amountDue} <span className="text-h2 font-bold text-text-muted">{invoice.asset}</span>
-        </p>
-        <div className="space-y-3">
-          <h2 className="font-semibold">Send exactly this amount to this address</h2>
-          <AddressFull address={invoice.address} label={`for invoice ${invoice.number}`} primary />
-          <p className="text-small text-text-muted">
-            No memo needed: the invoice number is part of the address (the part in blue). Leave any memo field empty.
-            Your wallet must support sending to W addresses (for example Varial 5.54 or later).
-          </p>
-        </div>
-      </section>
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <PayLive initial={found} />
-      </div>
-      {(invoice.asset === "XLM" || invoice.asset === "USDC") && invoice.remainingStroops !== "0" ? (
-        <div className="lg:col-start-1">
-          <TestWallet
-            number={invoice.number}
-            address={invoice.address}
-            stroops={invoice.remainingStroops}
-            asset={invoice.asset}
-          />
-        </div>
-      ) : null}
-      <div className="lg:col-start-1">
-        <MemoTry number={invoice.number} address={invoice.address} />
-      </div>
-      <figure className="w-48 sm:w-56 lg:col-start-1">
-        <div
-          role="img"
-          aria-label={`QR code of the payment address for invoice ${invoice.number}`}
-          className="overflow-hidden rounded-md border border-divider [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-          dangerouslySetInnerHTML={{ __html: qr.replace("<svg ", '<svg aria-hidden="true" focusable="false" ') }}
-        />
-        <figcaption className="mt-2 text-small text-text-muted">Scan to copy the address into a wallet.</figcaption>
-      </figure>
-    </div>
+    <PayView
+      initial={found}
+      qr={qr.replace("<svg ", '<svg aria-hidden="true" focusable="false" ')}
+      treasury={treasury}
+      treasuryName={treasuryName}
+    />
   );
 }

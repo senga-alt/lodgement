@@ -4,6 +4,41 @@ import { AddressTail } from "../address";
 import { StateTag } from "../state-tag";
 import { RefundButton } from "./refund-button";
 
+type Proof = { tx: string; amount: string };
+
+/** Links to the transactions that lodged this invoice: the proof behind every credit. */
+function Proofs({ proofs }: { proofs?: Proof[] }) {
+  if (!proofs?.length) return null;
+  return (
+    <span className="flex flex-col items-end">
+      {proofs.map((p) => (
+        <a
+          key={p.tx}
+          href={`https://stellar.expert/explorer/testnet/tx/${p.tx}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-8 items-center font-mono text-small font-semibold text-accent underline underline-offset-4"
+        >
+          {p.tx.slice(0, 6)}…{p.tx.slice(-4)} ↗<span className="sr-only"> (transaction, opens in a new tab)</span>
+        </a>
+      ))}
+    </span>
+  );
+}
+
+/** The refund control: a button while today's cap allows it, otherwise when it can go. */
+function RefundControl({ inv, capLeft }: { inv: InvoiceView; capLeft: string | null | undefined }) {
+  if (!inv.excessOutstanding) return null;
+  if (capLeft === "0.00") {
+    return (
+      <span className="mt-2 block text-small font-semibold text-refund">
+        {inv.excessOutstanding} {inv.asset} to refund after 00:00 UTC
+      </span>
+    );
+  }
+  return <RefundButton number={inv.number} amount={inv.excessOutstanding} asset={inv.asset} />;
+}
+
 function Received({ inv }: { inv: InvoiceView }) {
   if (inv.state === "part_paid") {
     const pct = Math.min(100, Math.round((Number(inv.received.replace(/,/g, "")) / Number(inv.amountDue.replace(/,/g, ""))) * 100));
@@ -30,12 +65,37 @@ function Received({ inv }: { inv: InvoiceView }) {
           {inv.refunded ? <> · <span aria-hidden="true">↩</span> {inv.refunded} refunded</> : null}
         </span>
       ) : null}
-      {inv.excessOutstanding ? <RefundButton number={inv.number} amount={inv.excessOutstanding} asset={inv.asset} /> : null}
+
     </span>
   );
 }
 
-export function InvoiceTable({ invoices }: { invoices: InvoiceView[] }) {
+type Props = { invoices: InvoiceView[]; proofs: Record<string, Proof[]>; capLeft: Record<string, string | null> };
+
+// Invoices issued by the landing's "Pay a test invoice" button.
+const isTest = (inv: InvoiceView) => inv.description === "Test invoice";
+
+export function InvoiceTable({ invoices, proofs, capLeft }: Props) {
+  const own = invoices.filter((i) => !isTest(i));
+  const tests = invoices.filter(isTest);
+  return (
+    <>
+      <Rows invoices={own} proofs={proofs} capLeft={capLeft} caption="Invoices, newest number first" />
+      {tests.length > 0 ? (
+        <details className="rounded-lg border border-divider bg-surface-raised p-4">
+          <summary className="cursor-pointer font-semibold">
+            Test invoices issued from the landing page ({tests.length})
+          </summary>
+          <div className="mt-4">
+            <Rows invoices={tests} proofs={proofs} capLeft={capLeft} caption="Test invoices issued from the landing page" />
+          </div>
+        </details>
+      ) : null}
+    </>
+  );
+}
+
+function Rows({ invoices, proofs, capLeft, caption }: Omit<Props, "invoices"> & { invoices: InvoiceView[]; caption: string }) {
   if (invoices.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border p-6 text-center text-text-muted">
@@ -47,7 +107,7 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceView[] }) {
     <>
       {/* Desktop: a real table */}
       <table className="hidden w-full border-collapse text-left md:table">
-        <caption className="sr-only">Invoices, newest number first</caption>
+        <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-divider text-label font-semibold uppercase tracking-wider text-text-muted">
             <th scope="col" className="py-3 pr-4">Invoice</th>
@@ -67,7 +127,11 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceView[] }) {
               <td className="py-4 pr-4"><StateTag state={inv.state} /></td>
               <td className="py-4 pr-4"><AddressTail address={inv.address} /></td>
               <td className="py-4 pr-4 text-right font-semibold">{inv.amountDue} {inv.asset}</td>
-              <td className="py-4 text-right font-semibold"><Received inv={inv} /></td>
+              <td className="py-4 text-right font-semibold">
+                <Received inv={inv} />
+                <Proofs proofs={proofs[inv.number]} />
+                <RefundControl inv={inv} capLeft={capLeft[inv.asset]} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -88,6 +152,8 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceView[] }) {
                 <>
                   <span className="block text-label font-semibold uppercase tracking-wider text-text-muted">Received</span>
                   <Received inv={inv} />
+                  <Proofs proofs={proofs[inv.number]} />
+                  <RefundControl inv={inv} capLeft={capLeft[inv.asset]} />
                 </>
               )}
             </span>

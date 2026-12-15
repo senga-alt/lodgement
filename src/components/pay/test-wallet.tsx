@@ -101,7 +101,7 @@ export function TestWallet({ number, address, stroops: initial, asset }: { numbe
         <button
           type="button"
           onClick={pay}
-          className="mt-4 inline-flex min-h-12 items-center justify-center rounded-md bg-accent px-5 font-semibold text-on-accent hover:bg-accent-deep active:scale-[0.97] transition-transform"
+          className="mt-4 inline-flex min-h-12 items-center justify-center rounded-md bg-text px-5 font-semibold text-surface-raised hover:bg-accent-deep active:scale-[0.97] transition-transform"
         >
           {status?.failed ? "Try again" : `Pay ${amount} ${asset} with a test wallet`}
         </button>
@@ -153,7 +153,7 @@ export function TestWallet({ number, address, stroops: initial, asset }: { numbe
           >
             {status.tx.slice(0, 8)}…{status.tx.slice(-8)} ↗<span className="sr-only"> (transaction, opens in a new tab)</span>
           </a>{" "}
-          The status above turns to Lodged once Lodgement reads it.
+          The counterfoil appears as soon as Lodgement reads it.
         </p>
       ) : null}
     </section>
