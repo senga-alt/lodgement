@@ -40,6 +40,8 @@ export function PayLive({ initial }: { initial: Data }) {
         if (r.data) {
           stateRef.current = r.data.invoice.state;
           setData(r.data);
+          // Other panels (the test wallet) follow the live invoice, never the first render.
+          window.dispatchEvent(new CustomEvent("lodgement:invoice", { detail: r.data.invoice }));
         }
       }
       if (!settled(stateRef.current)) timer = setTimeout(tick, POLL_MS);

@@ -74,3 +74,12 @@ export async function sendWithMemo(S: Sdk, to: string, memo: string): Promise<Me
   }
   return { refused: false, hash: sent.hash, status: sent.status };
 }
+
+/** What is still due on the invoice right now: syncs the books from the chain, then reads them. */
+export async function remainingNow(number: string): Promise<bigint> {
+  await fetch("/api/sync", { method: "POST" }).catch(() => null);
+  const res = await fetch(`/api/invoices/${number}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("Couldn't read what's still due on this invoice. Try again.");
+  const body = (await res.json()) as { invoice: { remainingStroops: string } };
+  return BigInt(body.invoice.remainingStroops);
+}

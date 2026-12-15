@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { ensureWallet, loadSdk, preparedTransfer } from "@/lib/test-wallet-client";
+import { useEffect, useState } from "react";
+import { formatAmount } from "@/lib/money";
+import { ensureWallet, loadSdk, preparedTransfer, remainingNow } from "@/lib/test-wallet-client";
 
 // Pays an invoice from a wallet made in this browser, for anyone without a Stellar wallet.
 // Testnet only: the key lives in this tab's session storage, funded by Friendbot.
@@ -18,8 +19,17 @@ type Status = { at: Step | "done"; failed?: string; tx?: string; wallet?: string
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function TestWallet({ number, address, amount, stroops }: { number: string; address: string; amount: string; stroops: string }) {
+export function TestWallet({ number, address, stroops: initial }: { number: string; address: string; stroops: string }) {
   const [status, setStatus] = useState<Status | null>(null);
+  // What's still due, following the live invoice rather than the first render.
+  const [due, setDue] = useState(BigInt(initial));
+  useEffect(() => {
+    const onInvoice = (e: Event) => setDue(BigInt((e as CustomEvent<{ remainingStroops: string }>).detail.remainingStroops));
+    window.addEventListener("lodgement:invoice", onInvoice);
+    return () => window.removeEventListener("lodgement:invoice", onInvoice);
+  }, []);
+  const amount = formatAmount(due);
+  if (due <= 0n && status === null) return null; // paid in full: nothing for a test wallet to do
 
   async function pay() {
     let at: Step = "create";
@@ -36,7 +46,14 @@ export function TestWallet({ number, address, amount, stroops }: { number: strin
       if (at === "create") step("fund"); // already funded in this tab
 
       step("send");
-      const ready = await preparedTransfer(S, w, address, BigInt(stroops));
+      // Pay exactly what is due at this moment: the books may have moved since the page loaded.
+      const toPay = await remainingNow(number);
+      setDue(toPay);
+      if (toPay <= 0n) {
+        setStatus({ at: "done", wallet });
+        return;
+      }
+      const ready = await preparedTransfer(S, w, address, toPay);
       ready.sign(w.kp);
       const sent = await w.server.sendTransaction(ready);
       if (sent.status === "ERROR") throw new Error("The network didn't accept the payment. Try again.");
@@ -103,6 +120,11 @@ export function TestWallet({ number, address, amount, stroops }: { number: strin
           })}
         </ol>
       )}
+      {status?.at === "done" && !status.tx ? (
+        <p className="mt-3 font-semibold" aria-live="polite">
+          This invoice was already paid in full, so nothing was sent.
+        </p>
+      ) : null}
       {status?.at === "done" && status.tx ? (
         <p className="mt-3 font-semibold" aria-live="polite">
           Sent.{" "}

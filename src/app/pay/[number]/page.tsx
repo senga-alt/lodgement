@@ -8,7 +8,6 @@ import { PayLive } from "@/components/pay/pay-live";
 import { MemoTry } from "@/components/pay/memo-try";
 import { TestWallet } from "@/components/pay/test-wallet";
 import { parseInvoiceNumber, readInvoice } from "@/lib/books";
-import { formatAmount } from "@/lib/money";
 
 type Props = { params: Promise<{ number: string }> };
 
@@ -99,7 +98,6 @@ async function Invoice({ found }: { found: NonNullable<Awaited<ReturnType<typeof
             number={invoice.number}
             address={invoice.address}
             stroops={invoice.remainingStroops}
-            amount={formatAmount(BigInt(invoice.remainingStroops))}
           />
         </div>
       ) : null}
