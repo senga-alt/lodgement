@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { InvoiceView } from "@/lib/books";
+import { FILTERS, matchesFilter, type FilterKey } from "@/lib/invoice-filter";
 import { AddressTail } from "../address";
 import { StateTag } from "../state-tag";
 import { RefundButton } from "./refund-button";
@@ -10,7 +11,7 @@ type Proof = { tx: string; amount: string };
 function Proofs({ proofs }: { proofs?: Proof[] }) {
   if (!proofs?.length) return null;
   return (
-    <span className="flex flex-col items-end">
+    <span className="relative z-10 flex flex-col items-end">
       {proofs.map((p) => (
         <a
           key={p.tx}
@@ -36,7 +37,11 @@ function RefundControl({ inv, capLeft }: { inv: InvoiceView; capLeft: string | n
       </span>
     );
   }
-  return <RefundButton number={inv.number} amount={inv.excessOutstanding} asset={inv.asset} />;
+  return (
+    <span className="relative z-10 block">
+      <RefundButton number={inv.number} amount={inv.excessOutstanding} asset={inv.asset} />
+    </span>
+  );
 }
 
 function Received({ inv }: { inv: InvoiceView }) {
@@ -70,24 +75,36 @@ function Received({ inv }: { inv: InvoiceView }) {
   );
 }
 
-type Props = { invoices: InvoiceView[]; proofs: Record<string, Proof[]>; capLeft: Record<string, string | null> };
+type Props = { invoices: InvoiceView[]; proofs: Record<string, Proof[]>; capLeft: Record<string, string | null>; filter: FilterKey };
 
 // Invoices issued by the landing's "Pay a test invoice" button.
 const isTest = (inv: InvoiceView) => inv.description === "Test invoice";
 
-export function InvoiceTable({ invoices, proofs, capLeft }: Props) {
-  const own = invoices.filter((i) => !isTest(i));
-  const tests = invoices.filter(isTest);
+export function InvoiceTable({ invoices, proofs, capLeft, filter }: Props) {
+  const shown = invoices.filter((i) => matchesFilter(i, filter));
+  const own = shown.filter((i) => !isTest(i));
+  const tests = shown.filter(isTest);
+  const label = FILTERS.find((f) => f.key === filter)!.label;
+  if (filter !== "all" && shown.length === 0) {
+    return (
+      <p className="rounded-lg border border-dashed border-border p-6 text-center text-text-muted">
+        No invoices are {label.toLowerCase()} right now.{" "}
+        <Link href="/console" className="font-semibold text-accent underline underline-offset-4">
+          Show all invoices
+        </Link>
+      </p>
+    );
+  }
   return (
     <>
-      <Rows invoices={own} proofs={proofs} capLeft={capLeft} caption="Invoices, newest number first" />
+      <Rows invoices={own} proofs={proofs} capLeft={capLeft} filter={filter} caption={filter === "all" ? "Invoices, newest number first" : `Invoices: ${label}, newest number first`} />
       {tests.length > 0 ? (
         <details className="rounded-lg border border-divider bg-surface-raised p-4">
           <summary className="cursor-pointer font-semibold">
             Test invoices issued from the landing page ({tests.length})
           </summary>
           <div className="mt-4">
-            <Rows invoices={tests} proofs={proofs} capLeft={capLeft} caption="Test invoices issued from the landing page" />
+            <Rows invoices={tests} proofs={proofs} capLeft={capLeft} filter={filter} caption="Test invoices issued from the landing page" />
           </div>
         </details>
       ) : null}
@@ -95,8 +112,9 @@ export function InvoiceTable({ invoices, proofs, capLeft }: Props) {
   );
 }
 
-function Rows({ invoices, proofs, capLeft, caption }: Omit<Props, "invoices"> & { invoices: InvoiceView[]; caption: string }) {
+function Rows({ invoices, proofs, capLeft, filter, caption }: Omit<Props, "invoices"> & { invoices: InvoiceView[]; caption: string }) {
   if (invoices.length === 0) {
+    if (filter !== "all") return null;
     return (
       <p className="rounded-lg border border-dashed border-border p-6 text-center text-text-muted">
         No invoices yet. Create the first one above: it gets its own payment address straight away.
@@ -110,24 +128,31 @@ function Rows({ invoices, proofs, capLeft, caption }: Omit<Props, "invoices"> & 
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-divider text-label font-semibold uppercase tracking-wider text-text-muted">
-            <th scope="col" className="py-3 pr-4">Invoice</th>
+            <th scope="col" className="py-3 pr-4 pl-2">Invoice</th>
             <th scope="col" className="py-3 pr-4">State</th>
             <th scope="col" className="py-3 pr-4">Paid to</th>
             <th scope="col" className="py-3 pr-4 text-right">Due</th>
-            <th scope="col" className="py-3 text-right">Received</th>
+            <th scope="col" className="py-3 pr-2 text-right">Received</th>
           </tr>
         </thead>
         <tbody>
           {invoices.map((inv) => (
-            <tr key={inv.number} className="border-b border-divider align-top">
-              <th scope="row" className="py-4 pr-4 text-left">
-                <Link href={`/pay/${inv.number}`} className="font-display text-h3 font-black underline-offset-4 hover:underline [font-stretch:62%]" aria-label={`Invoice ${inv.number}: open its pay page`}>#{inv.number}</Link>
+            <tr key={inv.number} className="group relative border-b border-divider align-top transition-colors hover:bg-surface-raised focus-within:bg-surface-raised">
+              <th scope="row" className="py-4 pr-4 pl-2 text-left">
+                <Link
+                  href={`/pay/${inv.number}`}
+                  className="font-display text-h3 font-black underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-accent [font-stretch:62%]"
+                  aria-label={`Invoice ${inv.number}: open its invoice page`}
+                >
+                  #{inv.number}
+                  <span aria-hidden="true" className="ml-1 inline-block text-text-muted transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">›</span>
+                </Link>
                 {inv.description ? <span className="block text-small font-normal text-text-muted">{inv.description}</span> : null}
               </th>
               <td className="py-4 pr-4"><StateTag state={inv.state} /></td>
               <td className="py-4 pr-4"><AddressTail address={inv.address} /></td>
               <td className="py-4 pr-4 text-right font-semibold">{inv.amountDue} {inv.asset}</td>
-              <td className="py-4 text-right font-semibold">
+              <td className="py-4 pr-2 text-right font-semibold">
                 <Received inv={inv} />
                 <Proofs proofs={proofs[inv.number]} />
                 <RefundControl inv={inv} capLeft={capLeft[inv.asset]} />
@@ -140,8 +165,15 @@ function Rows({ invoices, proofs, capLeft, caption }: Omit<Props, "invoices"> & 
       {/* Phone: a stacked list */}
       <ul className="divide-y divide-divider border-y border-divider md:hidden">
         {invoices.map((inv) => (
-          <li key={inv.number} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 py-4">
-            <Link href={`/pay/${inv.number}`} className="font-display text-h3 font-black underline-offset-4 hover:underline [font-stretch:62%]" aria-label={`Invoice ${inv.number}: open its pay page`}>#{inv.number}</Link>
+          <li key={inv.number} className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 py-4">
+            <Link
+              href={`/pay/${inv.number}`}
+              className="font-display text-h3 font-black underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent [font-stretch:62%]"
+              aria-label={`Invoice ${inv.number}: open its invoice page`}
+            >
+              #{inv.number}
+              <span aria-hidden="true" className="ml-1 text-text-muted">›</span>
+            </Link>
             <span className="text-right font-semibold">
               <span className="block text-label font-semibold uppercase tracking-wider text-text-muted">Due</span>
               {inv.amountDue} {inv.asset}

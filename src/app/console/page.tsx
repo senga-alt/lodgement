@@ -9,10 +9,14 @@ import { MoneyOut } from "@/components/console/money-out";
 import { currentBooks, invoiceView, readMoneyOut, refundCapFor, type MoneyOutView } from "@/lib/books";
 import { TESTNET_ASSETS } from "@/lib/config";
 import { creditTxsByInvoice, listInvoices, unmatchedCount } from "@/lib/ledger";
+import { StateFilter } from "@/components/console/state-filter";
+import { filterCounts, parseFilter } from "@/lib/invoice-filter";
 
 export const metadata: Metadata = { title: "Invoices · Lodgement console" };
 
-export default function ConsolePage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default function ConsolePage({ searchParams }: Props) {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-divider">
@@ -34,7 +38,7 @@ export default function ConsolePage() {
         </div>
         <InvoiceForm />
         <Suspense fallback={<p className="text-text-muted">Reading the books…</p>}>
-          <Books />
+          <Books searchParams={searchParams} />
         </Suspense>
       </main>
     </div>
@@ -64,8 +68,9 @@ async function readBooks() {
   }
 }
 
-async function Books() {
+async function Books({ searchParams }: Props) {
   await connection();
+  const filter = parseFilter((await searchParams).state);
   const books = await readBooks();
   if (!books) return <p className="font-semibold text-refused">Couldn&apos;t read the books just now. Reload to try again.</p>;
   const { invoices, unmatched, moneyOut, proofs, capLeft } = books;
@@ -88,7 +93,8 @@ async function Books() {
         </div>
       </dl>
       <SyncStatus readAt={new Date().toISOString()} />
-      <InvoiceTable invoices={invoices} proofs={proofs} capLeft={capLeft} />
+      <StateFilter current={filter} counts={filterCounts(invoices)} />
+      <InvoiceTable invoices={invoices} proofs={proofs} capLeft={capLeft} filter={filter} />
       <MoneyOut rows={moneyOut} />
     </section>
   );
