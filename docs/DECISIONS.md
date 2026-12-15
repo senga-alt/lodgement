@@ -91,3 +91,6 @@ Carries out D-006 ahead of the submission form, which requires a public GitHub l
 
 ## D-018 · Submitted, without a release tag · 2026-12-15 · accepted (owner)
 The entry was created on DoraHacks on 2026-12-15 at about 10:40 UTC, after preflight (E-026); main was at e8b6836, with no code change since 992c68a. No `submission` tag: the rules judge the repository as it stands at the deadline, so a tag would point judges at nothing they use. Until the deadline, `main` changes only for fixes that keep the demo path working, each through the full gate.
+
+## D-019 · A product pass after submitting · 2026-12-15 · accepted (owner)
+Refines D-018: the repository is judged as it stands at the deadline, so the owner chose to raise the screens a judge reaches rather than freeze them. Three changes, each through the full gate (E-027): the unpaid pay page became one checkout sheet (summary beside the ways to pay, test wallet first, address and QR together); the counterfoil's stamp no longer covers the address; the console gained state filters and whole-row links. Considered and declined: stock photography; every image on the site is the product's own record, and a photo would be the one thing on screen not read from the books. Known cost: the film (2:58) shows the earlier pay page layout; the flow, wording and states it shows are unchanged.
