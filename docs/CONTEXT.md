@@ -45,6 +45,8 @@ Test payer: `GDV4RCCHLOIYQ5R2TMMNOV4ITUKBTSGDRCH2CZ2EN6KQHJPYPL2OR4ZG`. Keys liv
 - Varial 5.54.0 (GitHub release build) sends XLM to `W…`, but still offers a Memo button for `W…` destinations; adding a memo makes the transaction invalid. (research, 2026-12-12)
 
 ## Traps
+- Testnet USDC for a test wallet: add the trustline and `pathPaymentStrictReceive` XLM → USDC (Circle issuer `GBBD47IF…LLFLA5`) in one classic transaction via Horizon (which answers this origin's cross-origin requests); then pay through the USDC SAC `CBIELTK6…MXQDAMA`. Rebuild the Soroban transaction from a fresh `getAccount` afterwards: the classic transaction used a sequence number.
+- The testnet XLM/USDC pool held about 51.5M XLM and 121.4M USDC on 2026-12-15 (Horizon `liquidity_pools`). Its owner is unknown to us; the XLM fallback covers it running dry.
 - A server-rendered pay page can predate the indexer (a payment lands, the page renders, the sync hasn't run yet). Never act on the first render's numbers: the test wallet re-reads what is due at the moment it pays (`remainingNow`). Invoice 4254 was overpaid this way before the fix.
 - To send a memo on a contract call (to show the refusal), the SDK won't build it; set it in the envelope's wire form: `w = tx.toEnvelope().toXdrObject(); w.v1.tx.memo = { type: 1, text: new xdr.XdrString(m) }; new Transaction(xdr.TransactionEnvelope.fromXdrObject(w), passphrase)`, then sign and send. The network answers ERROR with result code -17 (`txSorobanInvalid`).
 - Friendbot and the testnet RPC both answer browsers from any origin (`access-control-allow-origin: *`, checked 2026-12-15), so the test wallet runs entirely client-side.
