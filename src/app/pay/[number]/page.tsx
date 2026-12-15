@@ -82,7 +82,7 @@ async function Invoice({ found }: { found: NonNullable<Awaited<ReturnType<typeof
         </p>
         <div className="space-y-3">
           <h2 className="font-semibold">Send exactly this amount to this address</h2>
-          <AddressFull address={invoice.address} label={`Copy the payment address for invoice ${invoice.number}`} primary />
+          <AddressFull address={invoice.address} label={`for invoice ${invoice.number}`} primary />
           <p className="text-small text-text-muted">
             No memo needed: the invoice number is part of the address (the part in blue). Leave any memo field empty.
             Your wallet must support sending to W addresses (for example Varial 5.54 or later).

@@ -135,7 +135,7 @@ export function InvoiceForm() {
               Invoice {created.number} created: {created.amountDue} {created.asset} due. Its payment address:
             </p>
             <div className="mt-2">
-              <AddressFull address={created.address} label={`Copy the payment address for invoice ${created.number}`} />
+              <AddressFull address={created.address} label={`the payment address for invoice ${created.number}`} />
             </div>
             <p className="mt-3">
               <Link href={`/pay/${created.number}`} className="font-semibold text-accent underline underline-offset-4">
