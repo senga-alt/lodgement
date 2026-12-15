@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 06:40 UTC at 36be532_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M2 · Core claim: done 2026-12-15 (checkpoint was 2026-12-24). Next: M3 · UI pass (checkpoint 2026-12-26 02:26 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** motion pass (M3 item 5), then first paint (item 6); owner: VoiceOver spot-check; after 00:00 UTC refund the rest of 4254 and 4247
+**Next action:** owner VoiceOver spot-check closes M3; then M4 proof surface (README with contract ids and transaction hashes, claims re-checked, the video); after 00:00 UTC refund the rest of 4254 and 4247
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
