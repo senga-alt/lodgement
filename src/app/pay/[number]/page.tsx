@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import QRCode from "qrcode";
 import { AddressFull } from "@/components/address";
 import { PayLive } from "@/components/pay/pay-live";
+import { MemoTry } from "@/components/pay/memo-try";
 import { TestWallet } from "@/components/pay/test-wallet";
 import { parseInvoiceNumber, readInvoice } from "@/lib/books";
 
@@ -101,6 +102,9 @@ async function Invoice({ found }: { found: NonNullable<Awaited<ReturnType<typeof
           />
         </div>
       ) : null}
+      <div className="lg:col-start-1">
+        <MemoTry number={invoice.number} address={invoice.address} />
+      </div>
       <figure className="w-48 sm:w-56 lg:col-start-1">
         <div
           role="img"

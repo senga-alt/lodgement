@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { FRIENDBOT, TESTNET_RPC, TESTNET_XLM_SAC } from "@/lib/testnet";
+import { ensureWallet, loadSdk, preparedTransfer } from "@/lib/test-wallet-client";
 
 // Pays an invoice from a wallet made in this browser, for anyone without a Stellar wallet.
 // Testnet only: the key lives in this tab's session storage, funded by Friendbot.
-const KEY = "lodgement-test-wallet";
 
 type Step = "create" | "fund" | "send" | "confirm";
 const STEPS: Record<Step, string> = {
@@ -31,41 +30,17 @@ export function TestWallet({ number, address, amount, stroops }: { number: strin
     };
     try {
       step("create");
-      const S = await import("@stellar/stellar-sdk");
-      const saved = sessionStorage.getItem(KEY);
-      const kp = saved ? S.Keypair.fromSecret(saved) : S.Keypair.random();
-      sessionStorage.setItem(KEY, kp.secret());
-      wallet = kp.publicKey();
-      const server = new S.rpc.Server(TESTNET_RPC);
-
-      step("fund");
-      let account = await server.getAccount(wallet).catch(() => null);
-      if (!account) {
-        const res = await fetch(`${FRIENDBOT}/?addr=${wallet}`);
-        if (!res.ok) throw new Error("Friendbot didn't fund the wallet. It may be busy; try again in a minute.");
-        for (let i = 0; i < 15 && !account; i++) {
-          await pause(1000);
-          account = await server.getAccount(wallet).catch(() => null);
-        }
-        if (!account) throw new Error("The new wallet didn't appear on testnet in time. Try again.");
-      }
+      const S = await loadSdk();
+      const w = await ensureWallet(S, () => step("fund"));
+      wallet = w.kp.publicKey();
+      if (at === "create") step("fund"); // already funded in this tab
 
       step("send");
-      const tx = new S.TransactionBuilder(account, { fee: "1000000", networkPassphrase: S.Networks.TESTNET })
-        .addOperation(
-          new S.Contract(TESTNET_XLM_SAC).call(
-            "transfer",
-            S.Address.fromString(wallet).toScVal(),
-            S.Address.fromString(address).toScVal(),
-            S.nativeToScVal(BigInt(stroops), { type: "i128" }),
-          ),
-        )
-        .setTimeout(120)
-        .build();
-      const ready = await server.prepareTransaction(tx);
-      ready.sign(kp);
-      const sent = await server.sendTransaction(ready);
+      const ready = await preparedTransfer(S, w, address, BigInt(stroops));
+      ready.sign(w.kp);
+      const sent = await w.server.sendTransaction(ready);
       if (sent.status === "ERROR") throw new Error("The network didn't accept the payment. Try again.");
+      const server = w.server;
 
       step("confirm");
       for (let i = 0; i < 60; i++) {
