@@ -92,12 +92,13 @@ async function Invoice({ found }: { found: NonNullable<Awaited<ReturnType<typeof
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <PayLive initial={found} />
       </div>
-      {invoice.asset === "XLM" && invoice.remainingStroops !== "0" ? (
+      {(invoice.asset === "XLM" || invoice.asset === "USDC") && invoice.remainingStroops !== "0" ? (
         <div className="lg:col-start-1">
           <TestWallet
             number={invoice.number}
             address={invoice.address}
             stroops={invoice.remainingStroops}
+            asset={invoice.asset}
           />
         </div>
       ) : null}

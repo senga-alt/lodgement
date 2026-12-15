@@ -1,6 +1,6 @@
 // The browser-side test wallet, shared by "Pay with a test wallet" and "Try it with a memo".
 // Testnet only. The key lives in this tab's session storage.
-import { FRIENDBOT, TESTNET_RPC, TESTNET_XLM_SAC } from "./testnet";
+import { FRIENDBOT, HORIZON, TESTNET_RPC, TESTNET_USDC_SAC, TESTNET_XLM_SAC, USDC_ISSUER } from "./testnet";
 
 const KEY = "lodgement-test-wallet";
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -30,11 +30,45 @@ export async function ensureWallet(S: Sdk, onFund?: () => void) {
   return { kp, account, server };
 }
 
-/** A prepared (simulated and assembled) XLM transfer from the wallet to `to`. */
-export async function preparedTransfer(S: Sdk, w: Awaited<ReturnType<typeof ensureWallet>>, to: string, stroops: bigint) {
-  const tx = new S.TransactionBuilder(w.account, { fee: "1000000", networkPassphrase: S.Networks.TESTNET })
+export type Asset = "XLM" | "USDC";
+
+/**
+ * Make sure the wallet holds `stroops` of testnet USDC: add the USDC trustline if it's missing,
+ * and swap faucet XLM for exactly what's lacking on the testnet exchange (a path payment), in one
+ * classic transaction. Throws a SwapUnavailable error if the exchange can't fill it.
+ */
+export class SwapUnavailable extends Error {}
+export async function ensureUsdc(S: Sdk, w: Awaited<ReturnType<typeof ensureWallet>>, stroops: bigint) {
+  const usdc = new S.Asset("USDC", USDC_ISSUER);
+  const horizon = new S.Horizon.Server(HORIZON);
+  const acct = await horizon.loadAccount(w.kp.publicKey());
+  const line = acct.balances.find((b) => "asset_code" in b && b.asset_code === "USDC" && "asset_issuer" in b && b.asset_issuer === USDC_ISSUER);
+  const have = line ? BigInt(Math.round(Number(line.balance) * 1e7)) : 0n;
+  if (line && have >= stroops) return;
+  const need = stroops - have;
+  const amount = (Number(need) / 1e7).toFixed(7);
+  const b = new S.TransactionBuilder(acct, { fee: "10000", networkPassphrase: S.Networks.TESTNET });
+  if (!line) b.addOperation(S.Operation.changeTrust({ asset: usdc }));
+  // Generous ceiling: testnet USDC has traded near 0.43 XLM; a test wallet holds 10,000 XLM.
+  b.addOperation(
+    S.Operation.pathPaymentStrictReceive({ sendAsset: S.Asset.native(), sendMax: String(Math.max(5, Math.ceil(Number(need) / 1e7) * 3)), destination: w.kp.publicKey(), destAsset: usdc, destAmount: amount, path: [] }),
+  );
+  const tx = b.setTimeout(60).build();
+  tx.sign(w.kp);
+  try {
+    await horizon.submitTransaction(tx);
+  } catch {
+    throw new SwapUnavailable("The testnet exchange couldn't swap XLM for USDC just now.");
+  }
+}
+
+/** A prepared (simulated and assembled) transfer of `asset` from the wallet to `to`. */
+export async function preparedTransfer(S: Sdk, w: Awaited<ReturnType<typeof ensureWallet>>, to: string, stroops: bigint, asset: Asset = "XLM") {
+  // Always the current sequence number: a USDC swap just before this used one.
+  const account = await w.server.getAccount(w.kp.publicKey());
+  const tx = new S.TransactionBuilder(account, { fee: "1000000", networkPassphrase: S.Networks.TESTNET })
     .addOperation(
-      new S.Contract(TESTNET_XLM_SAC).call(
+      new S.Contract(asset === "USDC" ? TESTNET_USDC_SAC : TESTNET_XLM_SAC).call(
         "transfer",
         S.Address.fromString(w.kp.publicKey()).toScVal(),
         S.Address.fromString(to).toScVal(),
