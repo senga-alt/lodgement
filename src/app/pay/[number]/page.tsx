@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import QRCode from "qrcode";
 import { AddressFull } from "@/components/address";
 import { PayLive } from "@/components/pay/pay-live";
+import { TestWallet } from "@/components/pay/test-wallet";
 import { parseInvoiceNumber, readInvoice } from "@/lib/books";
 
 type Props = { params: Promise<{ number: string }> };
@@ -90,6 +91,16 @@ async function Invoice({ found }: { found: NonNullable<Awaited<ReturnType<typeof
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <PayLive initial={found} />
       </div>
+      {invoice.asset === "XLM" && invoice.remainingStroops !== "0" ? (
+        <div className="lg:col-start-1">
+          <TestWallet
+            number={invoice.number}
+            address={invoice.address}
+            stroops={invoice.remainingStroops}
+            amount={invoice.state === "part_paid" ? "the rest" : invoice.amountDue}
+          />
+        </div>
+      ) : null}
       <figure className="w-48 sm:w-56 lg:col-start-1">
         <div
           role="img"

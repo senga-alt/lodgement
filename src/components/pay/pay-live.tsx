@@ -45,9 +45,26 @@ export function PayLive({ initial }: { initial: Data }) {
       if (!settled(stateRef.current)) timer = setTimeout(tick, POLL_MS);
     };
     timer = setTimeout(tick, 0);
+    // A payment just confirmed from this page: check at once, then every 2 s for a while.
+    let fast = 0;
+    const onPaid = () => {
+      fast = 10;
+      clearTimeout(timer);
+      const quick = async () => {
+        if (!live || settled(stateRef.current)) return;
+        await tick();
+        if (--fast > 0 && !settled(stateRef.current)) {
+          clearTimeout(timer);
+          timer = setTimeout(quick, 2_000);
+        }
+      };
+      quick();
+    };
+    window.addEventListener("lodgement:paid", onPaid);
     return () => {
       live = false;
       clearTimeout(timer);
+      window.removeEventListener("lodgement:paid", onPaid);
     };
   }, [initial.invoice.number]);
 

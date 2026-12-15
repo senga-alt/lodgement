@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { Signature } from "@/components/signature";
-import { readLastState } from "@/lib/last-read";
+import { TryInvoice } from "@/components/try-invoice";
 import site from "@/lib/site.json";
 
 // The first screen: the thesis, one sentence on how, the way in, and the latest real
 // counterfoil beside it. Carbon field; the paper counterfoil is the thing to look at.
 export default async function Home() {
-  const last = await readLastState();
-  const paid = last.value?.invoice.number;
   return (
     <div className="min-h-dvh bg-accent text-on-accent">
       <header className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-5 sm:px-8">
@@ -26,22 +24,16 @@ export default async function Home() {
             {site.thesis}
           </h1>
           <p className="mt-6 max-w-[38ch] text-lede text-pretty text-on-accent-muted">{site.lede}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <TryInvoice className="inline-flex min-h-12 items-center justify-center rounded-md bg-paper px-6 font-semibold text-accent hover:bg-surface-raised disabled:opacity-80 active:scale-[0.97] transition-transform" />
             <Link
               href="/console"
-              className="inline-flex min-h-12 items-center justify-center rounded-md bg-paper px-6 font-semibold text-accent hover:bg-surface-raised active:scale-[0.97] transition-transform"
+              className="inline-flex min-h-12 items-center justify-center rounded-md px-6 font-semibold shadow-[inset_0_0_0_1.5px_var(--color-on-accent-muted)] hover:shadow-[inset_0_0_0_1.5px_var(--color-on-accent)]"
             >
-              Open the console <span aria-hidden="true">&nbsp;→</span>
+              Open the console
             </Link>
-            {paid ? (
-              <Link
-                href={`/pay/${paid}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-md px-6 font-semibold shadow-[inset_0_0_0_1.5px_var(--color-on-accent-muted)] hover:shadow-[inset_0_0_0_1.5px_var(--color-on-accent)]"
-              >
-                See invoice {paid} paid
-              </Link>
-            ) : null}
           </div>
+          <p className="mt-4 text-small text-on-accent-muted">No wallet needed: the pay page can make a test wallet for you.</p>
         </div>
         <Signature />
       </main>
