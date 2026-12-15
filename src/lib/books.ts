@@ -31,6 +31,8 @@ export type InvoiceView = {
   refunded: string | null;
   /** The excess not yet refunded, or null if nothing is outstanding. */
   excessOutstanding: string | null;
+  /** The amount due, in stroops. */
+  amountDueStroops: string;
   /** What is still due, in stroops ("0" once paid in full). */
   remainingStroops: string;
   state: InvoiceBalance["state"];
@@ -54,6 +56,7 @@ export function invoiceView(b: InvoiceBalance & { created_at?: unknown }, treasu
     excess: received > due ? formatAmount(received - due) : null,
     refunded: refunded > 0n ? formatAmount(refunded) : null,
     excessOutstanding: outstanding > 0n ? formatAmount(outstanding) : null,
+    amountDueStroops: due.toString(),
     remainingStroops: (due > received ? due - received : 0n).toString(),
     state: b.state,
     credits: Number(b.credit_count),

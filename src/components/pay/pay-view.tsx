@@ -196,82 +196,101 @@ export function PayView({ initial, qr, treasury, treasuryName }: { initial: Data
     );
   }
 
-  // Unpaid. Phone order: invoice, amount, test wallet, address, status, QR, memo.
+  // Unpaid: one checkout sheet. The summary (who bills, what's due, what's arrived) sits beside the
+  // ways to pay; on a phone the summary comes first, then the test wallet, then the address.
   const partPaid = invoice.state === "part_paid";
+  const dueStroops = BigInt(invoice.amountDueStroops);
+  const receivedPct = dueStroops > 0n ? Number(((dueStroops - due) * 1000n) / dueStroops) / 10 : 0;
+  const testAsset = invoice.asset === "XLM" || invoice.asset === "USDC" ? invoice.asset : null;
+  const canTestPay = testAsset !== null && due > 0n;
   return (
-    <div className="grid items-start gap-8 [grid-template-areas:'head'_'wallet'_'address'_'status'_'qr'_'memo'] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:[grid-template-areas:'head_status'_'address_wallet'_'memo_qr']">
+    <div className="mx-auto max-w-[68rem]">
       {announce}
-      <div className="[grid-area:head] space-y-5">
-        {head}
-        <p className="font-display text-h1 font-black [font-stretch:68%]">
-          <span className="sr-only">{partPaid ? "Still to pay: " : "Amount due: "}</span>
-          {partPaid ? (
-            <>
-              {formatAmount(due)} <span className="text-h2 font-bold text-text-muted">{invoice.asset} left</span>
-            </>
-          ) : (
-            <>
-              {invoice.amountDue} <span className="text-h2 font-bold text-text-muted">{invoice.asset}</span>
-            </>
-          )}
-        </p>
-        {partPaid ? (
-          <p className="-mt-3 text-text-muted">
-            of {invoice.amountDue} {invoice.asset} · {invoice.received} received
-          </p>
-        ) : null}
+      <div className="grid overflow-hidden rounded-xl border border-divider bg-surface-raised shadow-[0_1px_2px_rgb(17_19_26/0.06),0_12px_32px_-12px_rgb(17_19_26/0.18)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+        <div className="space-y-6 border-b border-divider p-5 sm:p-8 lg:border-r lg:border-b-0 lg:p-10">
+          {head}
+          <div>
+            <p className="text-label font-semibold uppercase tracking-wider text-text-muted">{partPaid ? "Still to pay" : "Amount due"}</p>
+            <p className="mt-1 font-display text-h1 font-black tabular-nums [font-stretch:68%]">
+              {partPaid ? formatAmount(due) : invoice.amountDue}{" "}
+              <span className="text-h2 font-bold text-text-muted">{invoice.asset}</span>
+            </p>
+            {partPaid ? (
+              <>
+                <div
+                  role="progressbar"
+                  aria-label="Received so far"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={receivedPct}
+                  className="mt-3 h-2 overflow-hidden rounded-full bg-surface-sunk"
+                >
+                  <div className="h-full rounded-full bg-on-await" style={{ width: `${receivedPct}%` }} />
+                </div>
+                <p className="mt-2 text-small text-text-muted">
+                  {invoice.received} of {invoice.amountDue} {invoice.asset} received
+                </p>
+              </>
+            ) : null}
+          </div>
+
+          <section aria-labelledby="status" className="border-t border-divider pt-6">
+            <h2 id="status" className="text-label font-semibold uppercase tracking-wider text-text-muted">
+              Status
+            </h2>
+            <div aria-live="polite" className="mt-3 space-y-3">
+              <StateTag state={invoice.state} />
+              <p className="font-semibold text-pretty">
+                {partPaid
+                  ? "Send the rest to the same address; it's added to this invoice."
+                  : "Nothing received yet. This page updates the moment the payment lands."}
+              </p>
+            </div>
+            {credits.length > 0 ? <div className="mt-4">{payments("h3")}</div> : null}
+            <p className={`mt-4 flex items-center gap-2 text-small ${failed ? "font-semibold text-refused" : "text-text-muted"}`}>
+              {failed ? null : <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-live motion-safe:animate-pulse" />}
+              {failed
+                ? "Couldn't reach Stellar just now; still trying."
+                : checkedAt
+                  ? `Watching Stellar for this payment. Last checked ${checkedAt.slice(11, 19)} UTC.`
+                  : "Watching Stellar for this payment…"}
+            </p>
+          </section>
+        </div>
+
+        <div className="space-y-8 p-5 sm:p-8 lg:p-10">
+          {canTestPay ? <TestWallet number={invoice.number} address={invoice.address} stroops={invoice.remainingStroops} asset={testAsset} bare /> : null}
+
+          <section aria-labelledby="own-wallet" className={canTestPay ? "border-t border-divider pt-8" : ""}>
+            <h2 id="own-wallet" className="font-display text-h3 font-bold [font-stretch:72%]">
+              {canTestPay ? "Or pay from your own wallet" : "Pay from your wallet"}
+            </h2>
+            <p className="mt-1 text-small text-text-muted">
+              Send {partPaid ? formatAmount(due) : invoice.amountDue} {invoice.asset} to this address.
+            </p>
+            <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
+              <figure className="w-40 shrink-0">
+                <div
+                  role="img"
+                  aria-label={`QR code of the payment address for invoice ${invoice.number}`}
+                  className="overflow-hidden rounded-md border border-divider [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
+                  dangerouslySetInnerHTML={{ __html: qr }}
+                />
+                <figcaption className="sr-only">Scan to copy the address into a wallet.</figcaption>
+              </figure>
+              <div className="min-w-0 space-y-3">
+                <AddressFull address={invoice.address} label={`for invoice ${invoice.number}`} stacked />
+                <p className="text-small text-pretty text-text-muted">
+                  No memo needed: the invoice number is part of the address (the part in blue). Leave any memo field empty. Your
+                  wallet must support sending to W addresses (for example Varial 5.54 or later).
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
 
-      {(invoice.asset === "XLM" || invoice.asset === "USDC") && due > 0n ? (
-        <div className="[grid-area:wallet]">
-          <TestWallet number={invoice.number} address={invoice.address} stroops={invoice.remainingStroops} asset={invoice.asset} />
-        </div>
-      ) : null}
-
-      <div className="[grid-area:address] space-y-3">
-        <h2 className="font-semibold">
-          {partPaid ? `Send ${formatAmount(due)} ${invoice.asset} to this address` : "Send exactly this amount to this address"}
-        </h2>
-        <AddressFull address={invoice.address} label={`for invoice ${invoice.number}`} />
-        <p className="max-w-[62ch] text-small text-pretty text-text-muted">
-          No memo needed: the invoice number is part of the address (the part in blue). Leave any memo field empty. Your wallet must
-          support sending to W addresses (for example Varial 5.54 or later).
-        </p>
-      </div>
-
-      <section aria-labelledby="status" className="[grid-area:status] rounded-lg border border-divider bg-surface-raised p-4 sm:p-6">
-        <h2 id="status" className="text-label font-semibold uppercase tracking-wider text-text-muted">
-          Status
-        </h2>
-        <div aria-live="polite" className="mt-3 space-y-3">
-          <StateTag state={invoice.state} />
-          <p className="text-lede font-semibold">
-            {partPaid
-              ? `${invoice.received} of ${invoice.amountDue} ${invoice.asset} received. Send the rest to the same address.`
-              : "Nothing received yet."}
-          </p>
-        </div>
-        {credits.length > 0 ? <div className="mt-4">{payments("h3")}</div> : null}
-        <p className={`mt-4 text-small ${failed ? "font-semibold text-refused" : "text-text-muted"}`}>
-          {failed
-            ? "Couldn't reach Stellar just now; still trying."
-            : checkedAt
-              ? `Checking Stellar every few seconds. Last checked ${checkedAt.slice(11, 19)} UTC.`
-              : "Checking Stellar for this payment…"}
-        </p>
-      </section>
-
-      <figure className="[grid-area:qr] w-48 sm:w-56">
-        <div
-          role="img"
-          aria-label={`QR code of the payment address for invoice ${invoice.number}`}
-          className="overflow-hidden rounded-md border border-divider [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-          dangerouslySetInnerHTML={{ __html: qr }}
-        />
-        <figcaption className="mt-2 text-small text-pretty text-text-muted">Scan to copy the address into a wallet.</figcaption>
-      </figure>
-
-      <div className="[grid-area:memo]">
+      <div className="mt-6">
         <MemoTry number={invoice.number} address={invoice.address} />
       </div>
     </div>

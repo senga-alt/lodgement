@@ -14,9 +14,20 @@ export function AddressTail({ address }: { address: string }) {
   );
 }
 
-export function AddressFull({ address, label, primary = false }: { address: string; label: string; primary?: boolean }) {
+export function AddressFull({
+  address,
+  label,
+  primary = false,
+  stacked = false,
+}: {
+  address: string;
+  label: string;
+  primary?: boolean;
+  /** Copy button under the address rather than beside it, for narrow columns. */
+  stacked?: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+    <div className={stacked ? "flex flex-col items-start gap-3" : "flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4"}>
       {/* Two chunks: the treasury's part, then the invoice id and checksum, never split. */}
       <code className="font-mono text-small leading-relaxed text-text-muted">
         <span className="block break-all">{address.slice(0, 53)}</span>

@@ -21,7 +21,20 @@ type Status = { at: Step | "done"; failed?: string; tx?: string; wallet?: string
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function TestWallet({ number, address, stroops: initial, asset }: { number: string; address: string; stroops: string; asset: Asset }) {
+export function TestWallet({
+  number,
+  address,
+  stroops: initial,
+  asset,
+  bare = false,
+}: {
+  number: string;
+  address: string;
+  stroops: string;
+  asset: Asset;
+  /** Drop the card frame when the wallet sits inside another sheet. */
+  bare?: boolean;
+}) {
   const [status, setStatus] = useState<Status | null>(null);
   // What's still due, following the live invoice rather than the first render.
   const [due, setDue] = useState(BigInt(initial));
@@ -88,7 +101,7 @@ export function TestWallet({ number, address, stroops: initial, asset }: { numbe
   const reached = (s: Step) => status !== null && (status.at === "done" || order.indexOf(s) <= order.indexOf(status.at as Step));
 
   return (
-    <section aria-labelledby="test-wallet" className="rounded-lg border border-divider bg-surface-raised p-4 sm:p-6">
+    <section aria-labelledby="test-wallet" className={bare ? "" : "rounded-lg border border-divider bg-surface-raised p-4 sm:p-6"}>
       <h2 id="test-wallet" className="font-display text-h3 font-bold [font-stretch:72%]">
         No wallet? Pay with a test wallet
       </h2>
@@ -101,7 +114,7 @@ export function TestWallet({ number, address, stroops: initial, asset }: { numbe
         <button
           type="button"
           onClick={pay}
-          className="mt-4 inline-flex min-h-12 items-center justify-center rounded-md bg-text px-5 font-semibold text-surface-raised hover:bg-accent-deep active:scale-[0.97] transition-transform"
+          className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-text px-5 font-semibold sm:w-auto text-surface-raised hover:bg-accent-deep active:scale-[0.97] transition-transform"
         >
           {status?.failed ? "Try again" : `Pay ${amount} ${asset} with a test wallet`}
         </button>
