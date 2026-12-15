@@ -78,6 +78,7 @@ async function Invoice({ found }: { found: NonNullable<Awaited<ReturnType<typeof
           {invoice.description ? <p className="mt-1 text-lede text-text-muted">{invoice.description}</p> : null}
         </div>
         <p className="font-display text-h1 font-black [font-stretch:68%]">
+          <span className="sr-only">Amount due: </span>
           {invoice.amountDue} <span className="text-h2 font-bold text-text-muted">{invoice.asset}</span>
         </p>
         <div className="space-y-3">
@@ -110,7 +111,7 @@ async function Invoice({ found }: { found: NonNullable<Awaited<ReturnType<typeof
           role="img"
           aria-label={`QR code of the payment address for invoice ${invoice.number}`}
           className="overflow-hidden rounded-md border border-divider [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-          dangerouslySetInnerHTML={{ __html: qr }}
+          dangerouslySetInnerHTML={{ __html: qr.replace("<svg ", '<svg aria-hidden="true" focusable="false" ') }}
         />
         <figcaption className="mt-2 text-small text-text-muted">Scan to copy the address into a wallet.</figcaption>
       </figure>

@@ -42,9 +42,10 @@ export function Counterfoil({ data, variant = "stub" }: { data: CounterfoilData;
   );
   const state = (
     <div className={s.state}>
-      <span className={s.was}>Awaiting payment</span>
+      <span className="sr-only">Was awaiting payment, now {lodged ? "lodged" : "part-paid"}.</span>
+      <span className={s.was} aria-hidden="true">Awaiting payment</span>
       <span className={s.to} aria-hidden="true">→</span>
-      <span className={s.now}>{lodged ? "Lodged" : "Part-paid"}</span>
+      <span className={s.now} aria-hidden="true">{lodged ? "Lodged" : "Part-paid"}</span>
     </div>
   );
   const stamp = (

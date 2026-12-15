@@ -16,7 +16,7 @@ export async function Signature() {
         </p>
       )}
       <p className="mt-4 text-small text-on-accent-muted">
-        Latest lodgement, read <time dateTime={last.readAt}>{time} UTC</time> from {last.source}.
+        Latest settled invoice, read <time dateTime={last.readAt}>{time} UTC</time> from {last.source}.
       </p>
     </section>
   );

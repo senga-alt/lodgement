@@ -117,12 +117,13 @@ export async function creditsFor(q: Query, invoiceId: string): Promise<LodgedCre
   return rows.map((r) => ({ ...r, amount: String(r.amount), ledger: Number(r.ledger), closed_at: new Date(String(r.closed_at)).toISOString() }));
 }
 
-/** The most recent credit lodged against an invoice, with that invoice's number. Null if none. */
+/** The most recent credit on a settled invoice (paid in full or over), with its number. Null if none. */
 export async function latestLodgement(q: Query, treasuryId: string): Promise<{ number: string; credit: LodgedCredit } | null> {
   const rows = await q<LodgedCredit & { number: string }>(
     `select i.number, c.tx_hash, c.amount, c.ledger, c.closed_at, c.from_address
      from credits c join invoices i on i.id = c.invoice_id
-     where c.treasury_id = $1
+     join invoice_balances b on b.id = i.id
+     where c.treasury_id = $1 and b.state in ('lodged', 'overpaid')
      order by c.ledger desc, c.id desc limit 1`,
     [treasuryId],
   );
