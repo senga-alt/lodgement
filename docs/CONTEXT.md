@@ -31,6 +31,8 @@ Facts marked "research, 2026-12-12/13" were checked on testnet before the build 
 |---|---|---|---|
 | Treasury | `CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG` | 2026-12-14, ledger ~6,252,600, wasm hash `417572d529c595ed302cd8e9dc7e0925218baaba7d889aa8e63c57ae40668312` | owner `GDG7GLNQLEJ7WVKNTPEOTRGQUKRXWDUEFLFQD4QNJMLM5JMT6U25DJCK`, operator `GDJOX4VAFL57ZZWB3O6ZSPLCMGID2TVPHSFLJ7QENLS4DIYM5I7CJMEX`, XLM refund cap 10,000,000 stroops/day |
 
+| Supplier treasury (for payouts) | `CDMTWPFIX3RYEX7UPYBUN5CHWFAQZWVO2KYCGPAVCGNZY4NVSQG5JROE` | 2026-12-15, same wasm | owner `GD34X52DR5ALSRRG2RD6VE5IUL7QFSGYA2T3TBS6LWN4HMKXZPIRAX4P` |
+
 Test payer: `GDV4RCCHLOIYQ5R2TMMNOV4ITUKBTSGDRCH2CZ2EN6KQHJPYPL2OR4ZG`. Keys live in the Stellar CLI's local key store (`lodgement-owner`, `lodgement-operator`, `lodgement-payer`), never in the repo.
 
 ## Behaviour (verified on testnet)

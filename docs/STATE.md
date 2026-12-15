@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** pay a supplier's invoice address: owner pays invoice 77 on a second treasury with scripts/pay-supplier.mjs; the books show the payout (M2 item 4)
+**Next action:** art-direction pass on the console, pay page and landing (see.md findings: the cream ground reads as a generated default; the landing lede runs ~93 characters a line), then the test wallet (M2 item 5)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -32,7 +32,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 - The landing is the starter's floor, not the designed page.
 - The landing shows the real counterfoil but keeps the starter's layout: the designed landing (carbon hero, the address anatomy, the books) is still to build. Its phone headline runs 8 lines.
 - No test wallet yet: paying needs a W-capable wallet or `scripts/pay-invoice.mjs` (M2).
-- Refunds are read into the books (E-009); payouts are parsed but none has happened yet (M2 item 4).
+- Refunds and payouts are read into the books (E-009, E-012).
 
 ## Claims not yet verified
 - C-1 (thesis): needs the indexer booking a payment against its invoice, with the transaction link.

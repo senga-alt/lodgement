@@ -1,11 +1,12 @@
 // The configured treasury's books, wired to the real database.
 import { serverConfig, TESTNET_ASSETS } from "./config";
 import { db } from "./db";
-import { creditsFor, ensureTreasury, findInvoice, latestLodgement, refundsFor, type InvoiceBalance } from "./ledger";
+import { creditsFor, ensureTreasury, findInvoice, latestLodgement, listDebits, refundsFor, type InvoiceBalance } from "./ledger";
 import { formatAmount } from "./money";
 import { planRefund } from "./refund-plan";
 import { syncNow } from "./sync";
 import { readRefundCap, sendRefund } from "./treasury-client";
+import { StrKey } from "@stellar/stellar-sdk";
 import { invoiceAddress } from "./stellar";
 
 export async function currentBooks() {
@@ -177,4 +178,44 @@ export async function requestRefund(number: bigint): Promise<RefundOutcome> {
 export async function refundCapFor(asset: string) {
   const { cap, refundedToday } = await readRefundCap(asset);
   return { cap: formatAmount(cap), refundedToday: formatAmount(refundedToday), left: formatAmount(cap > refundedToday ? cap - refundedToday : 0n) };
+}
+
+export type MoneyOutView = {
+  kind: "refund" | "payout";
+  tx: string;
+  explorer: string;
+  amount: string;
+  to: string;
+  ledger: number;
+  closedAt: string;
+  /** For a refund, the invoice it went back for. */
+  invoice: string | null;
+  /** For a payout to a W address, the id it carried (the supplier's invoice). */
+  toMuxedId: string | null;
+};
+
+export async function readMoneyOut(): Promise<MoneyOutView[]> {
+  const { q, treasuryId } = await currentBooks();
+  return (await listDebits(q, treasuryId)).map((d) => ({
+    kind: d.kind,
+    tx: d.tx_hash,
+    explorer: `https://stellar.expert/explorer/testnet/tx/${d.tx_hash}`,
+    amount: `${formatAmount(BigInt(d.amount))} ${CODE_BY_CONTRACT[d.asset] ?? "units"}`,
+    to: d.to_address,
+    ledger: d.ledger,
+    closedAt: d.closed_at,
+    invoice: d.invoice_number,
+    toMuxedId: muxedIdOf(d.to_address),
+  }));
+}
+
+/** The u64 id inside a W address (its last 8 bytes, big-endian), or null for any other address. */
+export function muxedIdOf(address: string): string | null {
+  if (!address.startsWith("W")) return null;
+  try {
+    const b = StrKey.decodeMuxedContract(address);
+    return new DataView(b.buffer, b.byteOffset, b.byteLength).getBigUint64(32).toString();
+  } catch {
+    return null;
+  }
 }

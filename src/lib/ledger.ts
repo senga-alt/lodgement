@@ -202,6 +202,34 @@ export async function refundsFor(q: Query, invoiceId: string): Promise<Refund[]>
   return rows.map((r) => ({ ...r, amount: String(r.amount), ledger: Number(r.ledger), closed_at: new Date(String(r.closed_at)).toISOString() }));
 }
 
+export type DebitRow = {
+  kind: "refund" | "payout";
+  tx_hash: string;
+  amount: string;
+  asset: string;
+  to_address: string;
+  ledger: number;
+  closed_at: string;
+  invoice_number: string | null;
+};
+
+/** Money out of the treasury (refunds and payouts), newest first. */
+export async function listDebits(q: Query, treasuryId: string, limit = 50): Promise<DebitRow[]> {
+  const rows = await q<DebitRow>(
+    `select d.kind, d.tx_hash, d.amount, d.asset, d.to_address, d.ledger, d.closed_at, i.number as invoice_number
+     from debits d left join invoices i on i.id = d.invoice_id
+     where d.treasury_id = $1 order by d.ledger desc, d.id desc limit $2`,
+    [treasuryId, limit],
+  );
+  return rows.map((r) => ({
+    ...r,
+    amount: String(r.amount),
+    ledger: Number(r.ledger),
+    closed_at: new Date(String(r.closed_at)).toISOString(),
+    invoice_number: r.invoice_number === null ? null : String(r.invoice_number),
+  }));
+}
+
 /** Credits that arrived for no invoice. With W addresses this should stay at zero. */
 export async function unmatchedCount(q: Query, treasuryId: string): Promise<number> {
   const rows = await q<{ n: string }>(

@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { InvoiceForm } from "@/components/console/invoice-form";
 import { InvoiceTable } from "@/components/console/invoice-table";
 import { SyncStatus } from "@/components/console/sync-status";
-import { currentBooks, invoiceView } from "@/lib/books";
+import { MoneyOut } from "@/components/console/money-out";
+import { currentBooks, invoiceView, readMoneyOut, type MoneyOutView } from "@/lib/books";
 import { listInvoices, unmatchedCount } from "@/lib/ledger";
 
 export const metadata: Metadata = { title: "Invoices · Lodgement console" };
@@ -38,8 +39,8 @@ export default function ConsolePage() {
 async function readBooks() {
   try {
     const { q, treasuryId, config } = await currentBooks();
-    const [rows, unmatched] = await Promise.all([listInvoices(q, treasuryId), unmatchedCount(q, treasuryId)]);
-    return { invoices: rows.map((r) => invoiceView(r, config.treasury)), unmatched };
+    const [rows, unmatched, moneyOut] = await Promise.all([listInvoices(q, treasuryId), unmatchedCount(q, treasuryId), readMoneyOut()]);
+    return { invoices: rows.map((r) => invoiceView(r, config.treasury)), unmatched, moneyOut: moneyOut as MoneyOutView[] };
   } catch (err) {
     console.error("console read failed", err);
     return null;
@@ -50,7 +51,7 @@ async function Books() {
   await connection();
   const books = await readBooks();
   if (!books) return <p className="font-semibold text-refused">Couldn&apos;t read the books just now. Reload to try again.</p>;
-  const { invoices, unmatched } = books;
+  const { invoices, unmatched, moneyOut } = books;
   const lodged = invoices.filter((i) => i.state === "lodged" || i.state === "overpaid").length;
   return (
     <section aria-labelledby="books" className="space-y-4">
@@ -71,6 +72,7 @@ async function Books() {
       </dl>
       <SyncStatus readAt={new Date().toISOString()} />
       <InvoiceTable invoices={invoices} />
+      <MoneyOut rows={moneyOut} />
     </section>
   );
 }
