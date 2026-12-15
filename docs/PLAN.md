@@ -43,8 +43,12 @@ Order matters: item 1 first, because RPC forgets the Dec 14 refund around 2026-1
 - [x] **The designed landing around the counterfoil.** Carbon hero with the thesis and the live counterfoil, the address anatomy (C vs W), the memo-vs-address comparison with the refusal, the live books, and the limits. — done when it is deployed, every factual sentence on it has a verified row in docs/EVIDENCE.md, and the first-screen audit shows no FAIL lines at 375 and 1440 — done 2026-12-15: hero, address anatomy, memo vs address (real refused and lodged transactions), live books, steps, limits, close; claims C-5 to C-14 added; AAA contrast at 375 and 1440, no overflow (production audit: this commit)
 
 ### M3 · UI pass
-- [ ] Placeholder. Carried in: first paint of the counterfoil measured 2.75 s once on tablet (budget 2.5 s); three font families load first. Check `next/font` preload and weights.
-
+- [ ] **Automated accessibility.** axe-core on every route a judge can reach: `/`, `/console` (with the refund dialog open), `/pay/<n>` awaiting, part-paid, lodged and overpaid, and the 404. — done when axe reports no critical or serious violations on any of them
+- [ ] **Keyboard.** The core flows by keyboard alone, with a visible focus ring at every stop: landing → "Pay a test invoice" → test wallet → Lodged; console → create an invoice; console → refund dialog (Escape closes it, focus returns to the button); copy an address. — done when each flow completes with Tab, Shift+Tab, Enter, Space and Escape only
+- [ ] **Screen reader.** The accessibility tree of each surface reads as the product: the counterfoil's summary, the state words, live announcements for payments and refunds. — done when the Playwright accessibility snapshots read correctly; a VoiceOver spot-check (Cmd+F5) on the pay page by the owner
+- [ ] **Critique and polish.** `impeccable critique` on the landing, console and pay page; fix what it finds that holds up. — done when the findings are fixed or answered in DECISIONS
+- [ ] **Motion.** The counterfoil's arrival (fill, strike, stamp) on the landing; a payment landing on the pay page moves the state with intent; nothing moves under reduced motion. — done when frames are captured with and without reduced motion
+- [ ] **First paint.** The counterfoil once took 2.75 s on tablet; three font families load first. Check `next/font` preload and weights. — done when the production audit shows the signature visible under 2.5 s at every width, three runs
 ### M4 · Proof surface
 - [ ] Placeholder.
 
