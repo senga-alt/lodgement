@@ -42,7 +42,7 @@ Order matters: item 1 first, because RPC forgets the Dec 14 refund around 2026-1
 - [ ] **The designed landing around the counterfoil.** Carbon hero with the thesis and the live counterfoil, the address anatomy (C vs W), the memo-vs-address comparison with the refusal, the live books, and the limits. — done when it is deployed, every factual sentence on it has a verified row in docs/EVIDENCE.md, and the first-screen audit shows no FAIL lines at 375 and 1440
 
 ### M3 · UI pass
-- [ ] Placeholder.
+- [ ] Placeholder. Carried in: first paint of the counterfoil measured 2.75 s once on tablet (budget 2.5 s); three font families load first. Check `next/font` preload and weights.
 
 ### M4 · Proof surface
 - [ ] Placeholder.
