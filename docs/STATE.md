@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** refund an excess from the console, signed by the operator key, with the over-cap refusal shown in the app (M2 items 2 and 3)
+**Next action:** pay a supplier's invoice address: owner pays invoice 77 on a second treasury with scripts/pay-supplier.mjs; the books show the payout (M2 item 4)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -18,6 +18,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 | Console | `/console` lists invoices with derived state, creates invoices, checks for payments on open; AAA contrast, 375 and 1440 | E-007 |
 | Pay page, end to end | a real payment to 4245 turned the deployed pay page to Lodged in 5.3 s (n = 1) | E-008 |
 | Counterfoil on the landing | server-rendered from the books; production first-screen audit: no FAIL, visible in 1.3–2.2 s | D-011 |
+| Refund from the console | 4246 excess refunded and booked (E-010); over-cap refusal on the deployed console, balance unchanged (E-011) | E-010, E-011 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
