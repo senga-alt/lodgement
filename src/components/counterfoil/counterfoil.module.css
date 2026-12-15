@@ -3,7 +3,7 @@
    carbon is lodged. Motion runs once on arrival and never under reduced motion. */
 
 .sheet {
-  --perf: 13.5rem; /* where the perforation notches sit (stub) */
+  --perf: 15.5rem; /* where the perforation notches sit (stub): on the dashed line */
   position: relative;
   color: var(--color-text);
   background-color: var(--color-paper);
@@ -51,7 +51,7 @@
   padding: 0.5rem 0.8rem 0.45rem; border: 3.5px solid currentColor; border-radius: 6px;
   box-shadow: inset 0 0 0 2.5px var(--color-paper), inset 0 0 0 4.5px currentColor;
   transform: rotate(-9deg);
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.35'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.7'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
   mask-size: 180px;
 }
 .stamp b { display: block; font-family: var(--font-display); font-weight: 900; font-stretch: 72%; font-size: 2rem; line-height: 0.9; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -65,10 +65,11 @@
 .stub .amount { padding: 0.4rem 1.5rem 0; }
 .stub .state { padding: 0.9rem 1.5rem 0; }
 .stub .perf { margin: 1.6rem 1.25rem 0; }
-.stub .fields { padding: 1rem 1.5rem 0; }
+.stub .fields { padding: 1.25rem 1.5rem 0; }
 .stub .match { margin: 1.1rem 1.5rem 0; }
 .stub .proof { padding: 0.9rem 1.5rem 1.4rem; }
-.stub .stamp { right: 1.25rem; top: 10.5rem; }
+/* Raised so it crosses the perforation but never covers the address it vouches for. */
+.stub .stamp { right: 1.25rem; top: 9.5rem; }
 @media (max-width: 40rem) {
   .stub { --perf: 12.25rem; }
   .stub .head span:last-child { display: none; }
