@@ -52,7 +52,8 @@ Order matters: item 1 first, because RPC forgets the Dec 14 refund around 2026-1
 ### M4 · Proof surface
 - [x] README as the proof surface: thesis, judges' path, contract ids and transaction hashes with durable captures, read-only checks, clean-clone tests, architecture, limits, local run — done: every step run as written (E-022); new claims C-15 to C-20
 - [ ] Every claim re-checked against live state on the day the repo goes public
-- [ ] Demo video recorded on the finished UI, linked from the README with chapters
+- [x] Demo video recorded on the finished UI — done: 2:58, real testnet footage shot on production (E-024), synthetic narration, sources for every outside fact (E-025, C-21 to C-25)
+- [ ] The video uploaded where it plays logged-out, and linked from the README with chapters
 - [ ] `/benchmark` run; its top fixes done or recorded
 
 ## Cut list

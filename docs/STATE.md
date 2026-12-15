@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 08:50 UTC_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M2 · Core claim: done 2026-12-15 (checkpoint was 2026-12-24). Next: M3 · UI pass (checkpoint 2026-12-26 02:26 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** owner VoiceOver spot-check closes M3; M4: the README proof surface is done (E-022); next the demo video, then `/benchmark`; after 00:00 UTC refund the rest of 4254 and 4247
+**Next action:** the owner reviews the film (internal/film/film/lodgement-master.mp4) and uploads it; then link it from the README, run `/benchmark`, and do the owner VoiceOver spot-check that closes M3. After 00:00 UTC refund the rest of 4254 and 4247
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -26,6 +26,7 @@ _Last verified: 2026-12-15 08:50 UTC_
 | USDC | invoice 4257 lodged in USDC; production cold browser: USDC test invoice to Lodged in 27.8 s | E-017 |
 | Accessibility | axe: 0 violations on 8 routes and states at both widths; all core flows by keyboard | E-018 |
 | README proof surface | every check and the local deploy steps run as written; clean clone: 44 + 13 tests, no keys | E-022 |
+| Demo film | 2:58, 1920x1080, 5,332 frames, −15.9 LUFS; every beat from the production take | E-024, E-025 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
