@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** owner decision on refunds larger than the daily cap (invoice 4254 holds 1.20 XLM against a 1.00 cap), then decide USDC (M2 item 8)
+**Next action:** decide USDC (M2 item 8); after 00:00 UTC refund the rest of 4254 (0.70) and 4247 (0.70) from the console
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -22,6 +22,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 | Test wallet | production, cold browser: landing to Lodged in 23.1 s, no wallet installed | E-013 |
 | Memo refused, in the app | production pay page: txSorobanInvalid (-17), never on the ledger | E-014 |
 | Part-paid to Lodged | production, invoice 4256: 1.20 then a 0.80 top-up, both credits linked | E-015 |
+| Refunds in instalments | 4254: 0.50 of 1.20 refunded to the last payer within the cap; the rest waits for the reset | E-016 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
@@ -42,7 +43,6 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 - C-3 (memo refused): needs in-window reproduction.
 
 ## Open questions
-- Refunds larger than the daily cap: refund in installments within the cap, or leave them to the owner (owner).
 - Invoice 4252 was paid by the owner testing the live site (2026-12-15 00:41 UTC); it is team usage, not outside usage.
 - How a test wallet gets testnet USDC (Friendbot gives XLM only).
 - Owner signing: ordinary key (default) or passkey smart account (owner's call, if time allows).

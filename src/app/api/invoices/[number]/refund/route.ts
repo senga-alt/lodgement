@@ -1,6 +1,7 @@
 // POST /api/invoices/<number>/refund — refund the invoice's outstanding excess to the address
 // that paid it, signed by Lodgement's operator key and capped by the treasury contract.
-//   200 sent · 409 refused by the contract (e.g. over today's cap) or already in progress
+//   200 sent (up to today's cap; any rest stays for a later day) · 409 refused by the contract,
+//   today's cap already used, or already in progress
 //   422 nothing refundable · 502 failed
 import { parseInvoiceNumber, requestRefund } from "@/lib/books";
 

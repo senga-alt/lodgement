@@ -5,11 +5,22 @@ import { useRef, useState } from "react";
 
 type Cap = { cap: string; refundedToday: string; left: string };
 type Outcome =
-  | { status: "sent"; tx: string; explorer: string; amount: string; to: string }
+  | { status: "sent"; tx: string; explorer: string; amount: string; to: string; leftAfter: string | null }
+  | { status: "cap_used"; message: string; outstanding: string }
   | { status: "refused"; code: string; message: string; capLeft?: string }
   | { status: "not_allowed" | "in_progress" | "failed"; message: string };
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+const toStroops = (s: string) => {
+  const [w, f = ""] = s.replace(/,/g, "").split(".");
+  return BigInt(w) * 10_000_000n + BigInt(f.padEnd(7, "0").slice(0, 7));
+};
+const fmt = (n: bigint) => {
+  const w = n / 10_000_000n;
+  let f = (n % 10_000_000n).toString().padStart(7, "0").replace(/0+$/, "");
+  if (f.length < 2) f = f.padEnd(2, "0");
+  return `${w}.${f}`;
+};
 
 /** Refund an invoice's outstanding excess, after a confirm step that states what will happen. */
 export function RefundButton({ number, amount, asset }: { number: string; amount: string; asset: string }) {
@@ -32,8 +43,7 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
         fetch(`/api/invoices/${number}`, { cache: "no-store" }).then((r) => r.json()),
         fetch(`/api/refund-cap?asset=${asset}`, { cache: "no-store" }).then((r) => r.json()),
       ]);
-      const payers = [...new Set((inv.credits ?? []).map((x: { from: string }) => x.from))] as string[];
-      setPayer(payers.length === 1 ? payers[0] : null);
+      setPayer(inv.refundTo ?? null);
       if (c.error) throw new Error(c.error);
       setCap(c);
     } catch {
@@ -54,11 +64,17 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
     }
   }
 
+  // What goes now: the excess, or what today's cap still allows if that's less.
+  const excess = toStroops(amount);
+  const capLeft = cap ? toStroops(cap.left) : null;
+  const now = capLeft === null ? excess : excess < capLeft ? excess : capLeft;
+  const later = excess - now;
+
   const btn = "min-h-11 rounded-md px-4 font-semibold active:scale-[0.97] transition-transform disabled:opacity-70";
   return (
     <>
       <button type="button" onClick={open} className={`${btn} mt-2 border border-refund bg-surface-raised text-small text-refund hover:bg-surface`}>
-        Refund {amount} {asset}
+        Refund excess ({amount} {asset})
       </button>
       <dialog
         ref={dialog}
@@ -67,18 +83,28 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
       >
         <div className="space-y-4 p-5 sm:p-6">
           <h2 id={`refund-${number}`} className="font-display text-h3 font-black [font-stretch:72%]">
-            Refund {amount} {asset} for invoice {number}?
+            {capLeft === 0n ? `Refund for invoice ${number}` : `Refund ${fmt(now)} ${asset} now for invoice ${number}?`}
           </h2>
           {!outcome && (
             <>
+              {capLeft !== 0n && (
               <p className="font-normal">
-                Sends {amount} {asset} back to{" "}
-                {payer ? <span className="font-mono font-semibold">{short(payer)}</span> : "the address that paid"}, the address that paid
-                invoice {number}. It&apos;s a real transaction on Stellar testnet and can&apos;t be undone.
+                Sends {fmt(now)} {asset} back to{" "}
+                {payer ? (
+                  <>
+                    <span className="font-mono font-semibold">{short(payer)}</span>, whose payment to invoice {number} made the excess
+                  </>
+                ) : (
+                  <>the address whose payment to invoice {number} made the excess</>
+                )}
+                . It&apos;s a real transaction on Stellar testnet and can&apos;t be undone.
               </p>
+              )}
               <p className="text-small font-normal text-text-muted" aria-live="polite">
                 {cap
-                  ? `Today's refund cap: ${cap.cap} ${asset} · ${cap.refundedToday} used · ${cap.left} left. The treasury contract enforces it.`
+                  ? capLeft === 0n
+                    ? `Today's refund cap of ${cap.cap} ${asset} is used up. The ${amount} ${asset} excess stays on the invoice; refund it after 00:00 UTC.`
+                    : `Today's refund cap: ${cap.cap} ${asset} · ${cap.refundedToday} used · ${cap.left} left.${later > 0n ? ` The other ${fmt(later)} ${asset} of the excess stays on the invoice for a later day.` : ""} The treasury contract enforces the cap.`
                   : readFailed
                     ? "Couldn't read today's refund cap. The treasury contract still enforces it."
                     : "Reading today's refund cap from the treasury…"}
@@ -88,7 +114,8 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
           <div aria-live="polite">
             {outcome?.status === "sent" && (
               <p className="font-semibold">
-                Refunded {outcome.amount} {asset} to <span className="font-mono">{short(outcome.to)}</span>.{" "}
+                Refunded {outcome.amount} {asset} to <span className="font-mono">{short(outcome.to)}</span>
+                {outcome.leftAfter ? ` (${outcome.leftAfter} ${asset} of the excess left for a later day)` : ""}.{" "}
                 <a href={outcome.explorer} target="_blank" rel="noreferrer" className="font-mono text-accent underline underline-offset-4">
                   {outcome.tx.slice(0, 8)}…{outcome.tx.slice(-8)} ↗<span className="sr-only"> (transaction, opens in a new tab)</span>
                 </a>
@@ -100,15 +127,18 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
                 {outcome.capLeft ? ` ${outcome.capLeft} ${asset} left today.` : ""} Nothing was sent.
               </p>
             )}
-            {outcome && outcome.status !== "sent" && outcome.status !== "refused" && <p className="font-semibold text-refused">{outcome.message}</p>}
+            {outcome?.status === "cap_used" && <p className="rounded bg-await px-2 py-1 font-semibold text-on-await">{outcome.message}</p>}
+            {outcome && outcome.status !== "sent" && outcome.status !== "refused" && outcome.status !== "cap_used" && (
+              <p className="font-semibold text-refused">{outcome.message}</p>
+            )}
           </div>
           <div className="flex flex-wrap justify-end gap-3">
             <button type="button" onClick={() => dialog.current?.close()} className={`${btn} border border-border bg-surface-raised text-text hover:border-text`}>
-              {outcome ? "Close" : "Cancel"}
+              {outcome || capLeft === 0n ? "Close" : "Cancel"}
             </button>
-            {!outcome && (
+            {!outcome && capLeft !== 0n && (
               <button type="button" onClick={send} disabled={busy} className={`${btn} bg-text text-surface hover:bg-accent-deep`}>
-                {busy ? "Sending refund…" : `Send refund`}
+                {busy ? "Sending refund…" : `Send ${fmt(now)} ${asset}`}
               </button>
             )}
           </div>

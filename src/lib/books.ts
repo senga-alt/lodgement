@@ -3,7 +3,7 @@ import { serverConfig, TESTNET_ASSETS } from "./config";
 import { db } from "./db";
 import { creditsFor, ensureTreasury, findInvoice, latestLodgement, listDebits, refundsFor, type InvoiceBalance } from "./ledger";
 import { formatAmount } from "./money";
-import { planRefund } from "./refund-plan";
+import { excessPayer, planRefund } from "./refund-plan";
 import { syncNow } from "./sync";
 import { readRefundCap, sendRefund } from "./treasury-client";
 import { StrKey } from "@stellar/stellar-sdk";
@@ -67,7 +67,9 @@ export type CreditView = { tx: string; explorer: string; amount: string; ledger:
 export type RefundView = { tx: string; explorer: string; amount: string; ledger: number; closedAt: string; to: string };
 
 /** An invoice with the credits that settled it, for the pay page and its API. Null if no such invoice. */
-export async function readInvoice(number: bigint): Promise<{ invoice: InvoiceView; credits: CreditView[]; refunds: RefundView[] } | null> {
+export async function readInvoice(
+  number: bigint,
+): Promise<{ invoice: InvoiceView; credits: CreditView[]; refunds: RefundView[]; refundTo: string | null } | null> {
   const { q, treasuryId, config } = await currentBooks();
   const row = await findInvoice(q, treasuryId, number);
   if (!row) return null;
@@ -88,7 +90,9 @@ export async function readInvoice(number: bigint): Promise<{ invoice: InvoiceVie
     closedAt: r.closed_at,
     to: r.to_address,
   }));
-  return { invoice, credits, refunds };
+  const raw = await creditsFor(q, row.id);
+  const refundTo = excessPayer(raw.map((c) => ({ from: c.from_address, amount: BigInt(c.amount) })), BigInt(row.amount_due));
+  return { invoice, credits, refunds, refundTo };
 }
 
 /** A path segment as an invoice number, or null. */
@@ -108,7 +112,8 @@ export async function readLatestCounterfoil(): Promise<{ invoice: InvoiceView; c
 }
 
 export type RefundOutcome =
-  | { status: "sent"; tx: string; explorer: string; amount: string; to: string }
+  | { status: "sent"; tx: string; explorer: string; amount: string; to: string; leftAfter: string | null }
+  | { status: "cap_used"; message: string; outstanding: string }
   | { status: "refused"; code: string; message: string; capLeft?: string }
   | { status: "not_allowed"; message: string }
   | { status: "in_progress"; message: string };
@@ -124,9 +129,19 @@ export async function requestRefund(number: bigint): Promise<RefundOutcome> {
 
   const row = await findInvoice(q, treasuryId, number);
   if (!row) return { status: "not_allowed", message: `No invoice ${number}.` };
-  const payers = (await creditsFor(q, row.id)).map((c) => c.from_address);
-  const plan = planRefund({ amountDue: BigInt(row.amount_due), received: BigInt(row.received), refunded: BigInt(row.refunded ?? "0"), payers });
-  if (!plan.ok) return { status: "not_allowed", message: plan.message };
+  const payments = (await creditsFor(q, row.id)).map((c) => ({ from: c.from_address, amount: BigInt(c.amount) }));
+  const { cap, refundedToday } = await readRefundCap(row.asset);
+  const plan = planRefund({
+    amountDue: BigInt(row.amount_due),
+    received: BigInt(row.received),
+    refunded: BigInt(row.refunded ?? "0"),
+    payments,
+    capLeft: cap > refundedToday ? cap - refundedToday : 0n,
+  });
+  if (!plan.ok) {
+    if (plan.reason === "cap_used") return { status: "cap_used", message: plan.message, outstanding: formatAmount(plan.outstanding) };
+    return { status: "not_allowed", message: plan.message };
+  }
 
   // A request stuck as pending (a crash mid-refund) stops blocking after two minutes; the
   // sync above has already booked anything it sent.
@@ -170,6 +185,7 @@ export async function requestRefund(number: bigint): Promise<RefundOutcome> {
       explorer: `https://stellar.expert/explorer/testnet/tx/${result.tx}`,
       amount: formatAmount(plan.amount),
       to: plan.to,
+      leftAfter: plan.leftAfter > 0n ? formatAmount(plan.leftAfter) : null,
     };
   } catch (e) {
     await finish("failed", null, (e as Error).message.slice(0, 300));
