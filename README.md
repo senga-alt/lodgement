@@ -8,9 +8,19 @@
 
 A business on Stellar that takes payments at one address has to work out which invoice each payment is for. Until now the answer was a memo, and payers forget memos. Stellar's own SEP-29 says so: "Users frequently forget to fill in a memo in their deposit transactions", and the money then waits for someone to match it by hand. Lodgement gives every invoice its own muxed contract address (`W…`, CAP-84, live since Protocol 30) on one treasury contract per business. A payment to that address reports the invoice number with the transfer itself (`to_muxed_id` in the Stellar Asset Contract's `transfer` event), so Lodgement books it against the right invoice with no memo and no guess. On a contract payment a memo isn't even possible: the network refuses the transaction.
 
-**Live app:** [lodgement.vercel.app](https://lodgement.vercel.app) · **Console:** [/console](https://lodgement.vercel.app/console) · **Treasury on testnet:** [`CCIHRRIA…WT62SGG`](https://stellar.expert/explorer/testnet/contract/CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG) · **Proofs:** [docs/EVIDENCE.md](docs/EVIDENCE.md) · [Run it locally](#run-it-locally)
+**Film (2:58):** [youtu.be/yINo29Vg3es](https://youtu.be/yINo29Vg3es) · **Live app:** [lodgement.vercel.app](https://lodgement.vercel.app) · **Console:** [/console](https://lodgement.vercel.app/console) · **Treasury on testnet:** [`CCIHRRIA…WT62SGG`](https://stellar.expert/explorer/testnet/contract/CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG) · **Proofs:** [docs/EVIDENCE.md](docs/EVIDENCE.md) · [Run it locally](#run-it-locally)
 
-**Judges, start here.** On the [landing page](https://lodgement.vercel.app), press **Pay a test invoice**. It issues a real invoice, and its pay page makes a testnet wallet in your browser, funds it from Friendbot and pays the invoice's W address. About half a minute later the counterfoil is stamped Lodged, with a link to the transaction. No wallet, no account, no sign-up. Then open the [console](https://lodgement.vercel.app/console) to see the books, and run the [read-only checks](#verify-without-trusting-this-readme) below.
+**Judges, start here.** Watch the [2:58 film](https://youtu.be/yINo29Vg3es), then try it: on the [landing page](https://lodgement.vercel.app), press **Pay a test invoice**. It issues a real invoice, and its pay page makes a testnet wallet in your browser, funds it from Friendbot and pays the invoice's W address. About half a minute later the counterfoil is stamped Lodged, with a link to the transaction. No wallet, no account, no sign-up. Then open the [console](https://lodgement.vercel.app/console) to see the books, and run the [read-only checks](#verify-without-trusting-this-readme) below.
+
+## The film
+
+Every frame is the live app, Stellar Expert or a terminal, recorded on testnet on 2026-12-15 (E-024). Waits for the ledger are cut and labelled where they are. The narration is a synthetic voice (ElevenLabs).
+
+- [0:38](https://youtu.be/yINo29Vg3es?t=38) One invoice, made in the console, and how its address is built
+- [1:00](https://youtu.be/yINo29Vg3es?t=60) Paid with no wallet, and lodged, with the event on Stellar Expert
+- [1:22](https://youtu.be/yINo29Vg3es?t=82) A memo, refused by the network
+- [1:37](https://youtu.be/yINo29Vg3es?t=97) An overpayment sent back, then a refund over the cap refused by the contract
+- [2:08](https://youtu.be/yINo29Vg3es?t=128) A supplier's invoice 77, paid by its address
 
 ## Proof: nothing here is a mockup
 
