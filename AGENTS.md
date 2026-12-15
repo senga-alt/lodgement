@@ -79,7 +79,7 @@ cargo search soroban-sdk --limit 1
 
 ## Frontend conventions
 
-- `DESIGN-RULES.md` is the authority for every interface, above any skill or tool. Build mobile-first at 375 px, and screenshot 375 and 1440 before committing a UI change.
+- `docs/DESIGN-RULES.md` is the authority for every interface, above any skill or tool. Build mobile-first at 375 px, and screenshot 375 and 1440 before committing a UI change.
 - Text meets WCAG 2.2 AAA contrast (7:1, or 4.5:1 for large text). Smallest text 12 px. No opacity on text.
 - Monospace only for addresses, hashes and raw events.
 - Every animation checks `prefers-reduced-motion`.
