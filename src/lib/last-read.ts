@@ -6,7 +6,7 @@
 
 import { cacheLife } from "next/cache";
 import type { CounterfoilData } from "@/components/counterfoil/counterfoil";
-import { readLatestCounterfoil } from "./books";
+import { readLandingBooks, readLatestCounterfoil } from "./books";
 
 export type LastRead<T> = {
   value: T;
@@ -28,5 +28,18 @@ export async function readLastState(): Promise<LastRead<CounterfoilData | null>>
   } catch (err) {
     console.error("counterfoil read failed", err);
     return { value: null, readAt, source: "the books couldn't be read just now" };
+  }
+}
+
+/** The landing's live books, cached about a minute so they're in the first HTML. */
+export async function readLandingBooksCached() {
+  "use cache";
+  cacheLife("minutes");
+  const readAt = new Date().toISOString();
+  try {
+    return { ok: true as const, readAt, ...(await readLandingBooks()) };
+  } catch (err) {
+    console.error("landing books read failed", err);
+    return { ok: false as const, readAt };
   }
 }

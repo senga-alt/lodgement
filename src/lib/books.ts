@@ -1,7 +1,7 @@
 // The configured treasury's books, wired to the real database.
 import { serverConfig, TESTNET_ASSETS } from "./config";
 import { db } from "./db";
-import { creditsFor, ensureTreasury, findInvoice, latestLodgement, listDebits, refundsFor, type InvoiceBalance } from "./ledger";
+import { creditsFor, ensureTreasury, findInvoice, latestLodgement, listDebits, listMovements, refundsFor, unmatchedCount, type InvoiceBalance } from "./ledger";
 import { formatAmount } from "./money";
 import { excessPayer, planRefund } from "./refund-plan";
 import { syncNow } from "./sync";
@@ -237,4 +237,39 @@ export function muxedIdOf(address: string): string | null {
   } catch {
     return null;
   }
+}
+
+export type MovementView = {
+  kind: "payment" | "refund" | "payout";
+  tx: string;
+  explorer: string;
+  amount: string;
+  asset: string;
+  counterparty: string;
+  ledger: number;
+  closedAt: string;
+  invoice: string | null;
+  toMuxedId: string | null;
+};
+
+/** The landing's live books: the latest movements and the unmatched-credit count. */
+export async function readLandingBooks(): Promise<{ movements: MovementView[]; unmatched: number; treasury: string }> {
+  const { q, treasuryId, config } = await currentBooks();
+  const [rows, unmatched] = await Promise.all([listMovements(q, treasuryId, 8), unmatchedCount(q, treasuryId)]);
+  return {
+    treasury: config.treasury,
+    unmatched,
+    movements: rows.map((m) => ({
+      kind: m.kind,
+      tx: m.tx_hash,
+      explorer: `https://stellar.expert/explorer/testnet/tx/${m.tx_hash}`,
+      amount: formatAmount(BigInt(m.amount)),
+      asset: CODE_BY_CONTRACT[m.asset] ?? "units",
+      counterparty: m.counterparty,
+      ledger: m.ledger,
+      closedAt: m.closed_at,
+      invoice: m.invoice_number,
+      toMuxedId: m.kind === "payout" ? muxedIdOf(m.counterparty) : null,
+    })),
+  };
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { syncTreasuryEvents, type FetchEvents } from "./indexer";
-import { createInvoice, ensureTreasury, getInvoice, recordCredit, recordDebit, refundsFor, type Query } from "./ledger";
+import { createInvoice, ensureTreasury, getInvoice, listMovements, recordCredit, recordDebit, refundsFor, type Query } from "./ledger";
 import { parseTransfer, parseTreasuryEvent, type RawEvent } from "./stellar";
 import { freshDb } from "./test-db";
 import transfers from "./__fixtures__/testnet-transfers.json";
@@ -55,6 +55,17 @@ describe("refunds in the books", () => {
     expect(BigInt(after.received) - BigInt(after.amount_due) - BigInt(after.refunded)).toBe(0n);
     expect(await refundsFor(q, inv.id)).toEqual([
       expect.objectContaining({ tx_hash: REFUND.txHash, amount: "4000000", to_address: PAYER }),
+    ]);
+  });
+
+  it("lists money in and out together, newest first", async () => {
+    await createInvoice(q, { treasuryId, number: 4244n, asset: XLM, amountDue: 30_000_000n });
+    await recordCredit(q, treasuryId, parseTransfer(PAY_4244)!, PAY_4244);
+    await recordDebit(q, treasuryId, parseTreasuryEvent(REFUND)!, REFUND);
+    const m = await listMovements(q, treasuryId);
+    expect(m.map((x) => [x.kind, x.invoice_number, x.amount])).toEqual([
+      ["refund", "4244", "4000000"],
+      ["payment", "4244", "34000000"],
     ]);
   });
 

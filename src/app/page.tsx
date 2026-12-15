@@ -1,12 +1,20 @@
 import Link from "next/link";
 import { Signature } from "@/components/signature";
 import { TryInvoice } from "@/components/try-invoice";
+import { Anatomy } from "@/components/landing/anatomy";
+import { LiveBooks } from "@/components/landing/live-books";
+import { MemoVsAddress } from "@/components/landing/memo-vs-address";
+import { Close, Limits, Steps } from "@/components/landing/steps-limits-close";
+import { readLandingBooksCached, readLastState } from "@/lib/last-read";
 import site from "@/lib/site.json";
 
 // The first screen: the thesis, one sentence on how, the way in, and the latest real
 // counterfoil beside it. Carbon field; the paper counterfoil is the thing to look at.
 export default async function Home() {
+  const [last, books] = await Promise.all([readLastState(), readLandingBooksCached()]);
+  const latest = last.value;
   return (
+    <>
     <div className="min-h-dvh bg-accent text-on-accent">
       <header className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-5 sm:px-8">
         <span className="font-display text-h3 font-black uppercase tracking-wide [font-stretch:70%]">Lodgement</span>
@@ -38,5 +46,12 @@ export default async function Home() {
         <Signature />
       </main>
     </div>
+    {latest ? <Anatomy treasury={latest.treasury} invoiceAddress={latest.invoice.address} number={latest.invoice.number} /> : null}
+    {latest ? <MemoVsAddress latest={latest} /> : null}
+    {books.ok ? <LiveBooks movements={books.movements} unmatched={books.unmatched} readAt={books.readAt} /> : null}
+    <Steps />
+    <Limits />
+    <Close />
+    </>
   );
 }

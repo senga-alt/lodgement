@@ -230,6 +230,40 @@ export async function listDebits(q: Query, treasuryId: string, limit = 50): Prom
   }));
 }
 
+export type Movement = {
+  kind: "payment" | "refund" | "payout";
+  tx_hash: string;
+  amount: string;
+  asset: string;
+  counterparty: string;
+  ledger: number;
+  closed_at: string;
+  invoice_number: string | null;
+  muxed_id: string | null;
+};
+
+/** The treasury's latest money in and out, newest first: payments, refunds and payouts. */
+export async function listMovements(q: Query, treasuryId: string, limit = 8): Promise<Movement[]> {
+  const rows = await q<Movement>(
+    `select * from (
+       select 'payment' as kind, c.tx_hash, c.amount, c.asset, c.from_address as counterparty, c.ledger, c.closed_at,
+              i.number::text as invoice_number, c.muxed_id::text as muxed_id, c.id as sort_id
+       from credits c left join invoices i on i.id = c.invoice_id where c.treasury_id = $1
+       union all
+       select d.kind, d.tx_hash, d.amount, d.asset, d.to_address, d.ledger, d.closed_at,
+              i.number::text, null, d.id
+       from debits d left join invoices i on i.id = d.invoice_id where d.treasury_id = $1
+     ) m order by ledger desc, sort_id desc limit $2`,
+    [treasuryId, limit],
+  );
+  return rows.map((r) => ({
+    ...r,
+    amount: String(r.amount),
+    ledger: Number(r.ledger),
+    closed_at: new Date(String(r.closed_at)).toISOString(),
+  }));
+}
+
 /** Credits that arrived for no invoice. With W addresses this should stay at zero. */
 export async function unmatchedCount(q: Query, treasuryId: string): Promise<number> {
   const rows = await q<{ n: string }>(
