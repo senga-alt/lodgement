@@ -55,7 +55,7 @@
   mask-size: 180px;
 }
 .stamp b { display: block; font-family: var(--font-display); font-weight: 900; font-stretch: 72%; font-size: 2rem; line-height: 0.9; letter-spacing: 0.08em; text-transform: uppercase; }
-.stamp small { display: block; font-size: 0.62rem; font-weight: 800; line-height: 1.3; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 0.25rem; }
+.stamp small { display: block; font-size: 0.75rem; font-weight: 800; line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.25rem; }
 .stamp small + small { border-top: 1.5px solid currentColor; margin-top: 0.2rem; padding-top: 0.2rem; }
 
 /* ---- A · Stub: vertical, the stamp crosses the perforation ---- */
@@ -72,9 +72,13 @@
 @media (max-width: 40rem) {
   .stub { --perf: 12.25rem; }
   .stub .head span:last-child { display: none; }
-  .stub .stamp { top: 3.6rem; right: 0.75rem; padding: 0.4rem 0.6rem; }
+  /* The number and a legible stamp share one line on a phone: the number gives a little. */
+  .stub .number { font-size: 3.4rem; }
+  .stub .stamp { top: 3.2rem; right: 0.75rem; padding: 0.4rem 0.6rem; }
   .stub .stamp b { font-size: 1.3rem; }
-  .stub .stamp small { font-size: 0.5rem; }
+  .stub .stamp small { font-size: 0.75rem; letter-spacing: 0.06em; }
+  /* On a phone the time would widen the stamp over the invoice number; the Closed line below gives it. */
+  .stub .stampTime { display: none; }
 }
 
 /* ---- B · Slip: landscape, counterfoil | perforation | details ---- */
@@ -88,7 +92,7 @@
   .slip .perfV { border-left: 0; border-top: 2px dashed var(--color-divider); }
   .slip .stamp { left: auto; right: 0.9rem; top: 1rem; bottom: auto; padding: 0.4rem 0.6rem; }
   .slip .stamp b { font-size: 1.3rem; }
-  .slip .stamp small { font-size: 0.5rem; }
+  .slip .stamp small { font-size: 0.75rem; letter-spacing: 0.06em; }
 }
 
 /* ---- C · Teller receipt: narrow and tall, the stamp at the foot ---- */

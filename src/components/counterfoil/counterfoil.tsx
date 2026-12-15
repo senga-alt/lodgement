@@ -52,7 +52,8 @@ export function Counterfoil({ data, variant = "stub" }: { data: CounterfoilData;
     <div className={s.stamp} aria-hidden="true">
       <b>{lodged ? "Lodged" : "Part"}</b>
       <small>
-        {dateOf(credit.closedAt)} · {timeOf(credit.closedAt)}
+        {dateOf(credit.closedAt)}
+        <span className={s.stampTime}> · {timeOf(credit.closedAt)}</span>
       </small>
       <small>Ledger {credit.ledger.toLocaleString("en")}</small>
     </div>
