@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** the memo refusal in the app: "Try it with a memo" sends the same transfer with a memo and shows the network refusing it (M2 item 6, verifies C-3 in the window)
+**Next action:** every state from real payments: a real part-payment and its top-up (M2 item 7), then decide USDC (item 8)
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -35,6 +35,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 - The test wallet pays XLM invoices only; USDC is undecided (M2 item 8).
 - Refunds and payouts are read into the books (E-009, E-012).
 
+| Memo refused, in the app | production pay page: txSorobanInvalid (-17), never on the ledger | E-014 |
 ## Claims not yet verified
 - C-1 (thesis): needs the indexer booking a payment against its invoice, with the transaction link.
 - C-3 (memo refused): needs in-window reproduction.
