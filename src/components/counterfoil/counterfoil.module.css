@@ -110,7 +110,10 @@
   .now, .to { opacity: 0; animation: fill 0.3s ease-out 1.55s forwards; }
   .stamp { opacity: 0; animation: stamp 0.32s cubic-bezier(0.2, 1.4, 0.4, 1) 1.75s forwards; }
   .receipt .stamp { animation-name: stampC; }
+  /* The paper gives under the stamp's impact: a 3 px press, once. */
+  .stub { animation: thump 0.34s ease-out 1.92s; }
 }
+@keyframes thump { 40% { transform: translateY(3px) scale(0.994); } }
 @keyframes fill { to { opacity: 1; transform: none; } }
 @keyframes strike { to { transform: scaleX(1); } }
 @keyframes stamp { 0% { opacity: 0; transform: rotate(-9deg) scale(1.7); } 55% { opacity: 1; } 100% { opacity: 1; transform: rotate(-9deg) scale(1); } }
