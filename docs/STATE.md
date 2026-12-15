@@ -20,6 +20,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 | Counterfoil on the landing | server-rendered from the books; production first-screen audit: no FAIL, visible in 1.3–2.2 s | D-011 |
 | Refund from the console | 4246 excess refunded and booked (E-010); over-cap refusal on the deployed console, balance unchanged (E-011) | E-010, E-011 |
 | Test wallet | production, cold browser: landing to Lodged in 23.1 s, no wallet installed | E-013 |
+| Memo refused, in the app | production pay page: txSorobanInvalid (-17), never on the ledger | E-014 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
@@ -35,7 +36,6 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 - The test wallet pays XLM invoices only; USDC is undecided (M2 item 8).
 - Refunds and payouts are read into the books (E-009, E-012).
 
-| Memo refused, in the app | production pay page: txSorobanInvalid (-17), never on the ledger | E-014 |
 ## Claims not yet verified
 - C-1 (thesis): needs the indexer booking a payment against its invoice, with the transaction link.
 - C-3 (memo refused): needs in-window reproduction.
