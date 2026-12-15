@@ -32,6 +32,7 @@ _Last verified: 2026-12-15 08:50 UTC_
 ## Deployed
 | What | Network or environment | Address / URL | Last checked |
 |---|---|---|---|
+| Repository | GitHub, public since 2026-12-15 (D-017) | https://github.com/senga-alt/lodgement | 2026-12-15 |
 | Next.js app | Vercel production | https://lodgement.vercel.app | 2026-12-14 22:25 UTC |
 | Neon Postgres `lodgement-db` | Vercel marketplace, all environments | `DATABASE_URL` | 2026-12-14, schema 0001 applied |
 | Treasury | Stellar testnet | `CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG` (balance 6.00 XLM) | 2026-12-14 22:30 UTC |
