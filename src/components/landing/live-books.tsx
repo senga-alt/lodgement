@@ -44,7 +44,7 @@ export function LiveBooks({ movements, unmatched, readAt }: { movements: Movemen
                   {m.amount} {m.asset}
                 </td>
                 <td className="col-span-3 text-small md:py-3 md:text-right">
-                  <a href={m.explorer} target="_blank" rel="noreferrer" className="font-mono font-semibold text-accent underline underline-offset-4">
+                  <a href={m.explorer} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-mono font-semibold text-accent underline underline-offset-4">
                     {m.tx.slice(0, 8)}…{m.tx.slice(-4)} ↗<span className="sr-only"> (transaction, opens in a new tab)</span>
                   </a>
                 </td>
