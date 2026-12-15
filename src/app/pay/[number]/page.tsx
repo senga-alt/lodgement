@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import QRCode from "qrcode";
@@ -28,9 +28,7 @@ export default async function PayPage({ params }: Props) {
     <div className="min-h-dvh">
       <header className="border-b border-divider">
         <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-4 sm:px-8">
-          <Link href="/" className="font-display text-h3 font-black uppercase tracking-wide [font-stretch:70%]">
-            Lodgement
-          </Link>
+          <Logo />
           <span className="text-small font-semibold text-text-muted">Stellar testnet</span>
         </div>
       </header>

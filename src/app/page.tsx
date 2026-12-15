@@ -7,6 +7,7 @@ import { MemoVsAddress } from "@/components/landing/memo-vs-address";
 import { Close, Limits, Steps } from "@/components/landing/steps-limits-close";
 import { readLandingBooksCached, readLastState } from "@/lib/last-read";
 import site from "@/lib/site.json";
+import { Logo } from "@/components/logo";
 
 // The first screen: the thesis, one sentence on how, the way in, and the latest real
 // counterfoil beside it. Carbon field; the paper counterfoil is the thing to look at.
@@ -17,7 +18,7 @@ export default async function Home() {
     <>
     <div className="min-h-dvh bg-accent text-on-accent">
       <header className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-5 sm:px-8">
-        <span className="font-display text-h3 font-black uppercase tracking-wide [font-stretch:70%]">Lodgement</span>
+        <Logo tone="paper" home />
         <Link
           href="/console"
           className="hidden min-h-11 items-center rounded-md px-4 font-semibold shadow-[inset_0_0_0_1.5px_var(--color-on-accent-muted)] hover:shadow-[inset_0_0_0_1.5px_var(--color-on-accent)] sm:inline-flex"

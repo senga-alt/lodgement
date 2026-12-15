@@ -82,3 +82,6 @@ Type: Anybody (condensed) for headings and numbers, Figtree for text, JetBrains 
 - Every credit in the console links to its transaction.
 - The console says it is a public testnet demo with a shared refund cap; test invoices from the landing fold into their own group.
 - No eyebrow labels above headings anywhere (an Impeccable craft-floor ban).
+
+## D-016 · The mark is the counterfoil's stub · 2026-12-15 · accepted
+The favicon, app icon, header lockup and link preview were still the starter's defaults. The mark is drawn from the product's own object: the counterfoil's stub, notched where it tears, with a condensed L. Three directions were rendered at 16, 32, 64 and 180 px on light and dark tab bars: the stub (kept), the LODGED stamp (distinctive, but its double border turns to mush at 16 px and its paper tile vanishes on a light tab bar), and an L over an amber bar (it reads as "!"). A dashed perforation was tried and dropped: below 32 px it is noise. Carbon stub on light grounds, paper stub on the carbon hero. One outline in `src/components/logo.tsx` feeds every surface; `scripts/brand.mjs` regenerates the icon files from it. The link preview uses Anybody at width 70, weight 900 (a static instance of the OFL variable font, in `assets/`), so it matches the hero.

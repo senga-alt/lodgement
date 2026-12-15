@@ -94,8 +94,7 @@ Decisions and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md). Verif
 ## Limits
 
 - **Testnet only.** Protocol 30 is live on mainnet, but Lodgement has only run on testnet. The contract has not been audited.
-- **The deployed console is a public demo with no sign-in.** Anyone can create invoices and press refund. The contract caps refunds at 1.00 XLM a day on the demo treasury, and the app sends only an invoice's excess, only to the address that paid it.
-- **USDC refunds are off on the demo treasury.** Its USDC refund cap is 0, so a USDC excess stays in the books until the owner sets a cap. USDC payments lodge normally.
+- **The deployed console is a public demo with no sign-in.** Anyone can create invoices and press refund. The contract caps refunds at 1.00 XLM and 1.00 USDC a day on the demo treasury, and the app sends only an invoice's excess, only to the address that paid it.
 - **The operator key lives on the server**, as an environment variable on Vercel. The contract is what limits it, not the server.
 - **The indexer runs on demand,** when a page asks for fresh books (at most once every 3 seconds), plus a daily cron. It is not a continuous listener.
 - **Stellar RPC keeps events for about 7 days.** Lodgement keeps its own copy of every event it reads, so the books don't depend on older history. But an event that arrives while nothing syncs for more than 7 days is missed, and the indexer reports the gap.

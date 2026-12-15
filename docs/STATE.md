@@ -36,7 +36,6 @@ _Last verified: 2026-12-15 08:50 UTC_
 | Treasury | Stellar testnet | `CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG` (balance 6.00 XLM) | 2026-12-14 22:30 UTC |
 
 ## Broken or unverified
-- The demo treasury's USDC refund cap is 0, so a USDC excess can't be refunded until the owner sets one (stated in the README limits).
 - The landing is designed end to end (D-012); production audit: no FAIL lines, tap targets pass, counterfoil visible in 1.5–2.0 s.
 - The test wallet pays XLM and USDC invoices; USDC depends on testnet exchange liquidity, with an XLM fallback (D-014).
 - Refunds and payouts are read into the books (E-009, E-012).

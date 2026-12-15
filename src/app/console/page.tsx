@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { InvoiceForm } from "@/components/console/invoice-form";
@@ -17,10 +17,11 @@ export default function ConsolePage() {
     <div className="min-h-dvh">
       <header className="border-b border-divider">
         <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-4 sm:px-8">
-          <Link href="/" className="font-display text-h3 font-black uppercase tracking-wide [font-stretch:70%]">
-            Lodgement
-          </Link>
-          <span className="text-small font-semibold text-text-muted">Main treasury · Stellar testnet · public demo</span>
+          <Logo />
+          <span className="text-right text-small font-semibold text-text-muted">
+            <span className="whitespace-nowrap">Main treasury · Stellar testnet</span>{" "}
+            <span className="whitespace-nowrap">· public demo</span>
+          </span>
         </div>
       </header>
       <main className="mx-auto max-w-page space-y-8 px-4 py-8 sm:px-8">

@@ -29,7 +29,7 @@ export function Limits() {
   const limits = [
     ["Testnet only", "Protocol 30 is live on Stellar mainnet; this treasury and its invoices run on testnet."],
     ["Not audited", "The treasury contract is open source and has not been audited."],
-    ["Refunds are capped", "Lodgement's key can refund at most 1.00 XLM a day per asset, set by the owner. It can never pay out, raise its cap or replace itself."],
+    ["Refunds are capped", "Lodgement's key can refund at most a daily cap per asset that the owner sets: 1.00 XLM and 1.00 USDC here. It can never pay out, raise its cap or replace itself."],
     ["Wallet support varies", "Not every wallet sends to W addresses yet. Each pay page has a test wallet that needs no install."],
     ["Seven days of chain memory", "Stellar RPC keeps events for about seven days, so Lodgement keeps its own copy of every one it reads."],
     ["USDC goes through an exchange", "A USDC test payment swaps testnet XLM on the testnet exchange. If that can't fill, the page offers an XLM invoice."],
