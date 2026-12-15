@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-15 00:10 UTC at a3b93e6_
+_Last verified: 2026-12-15 06:40 UTC at 36be532_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
-**Milestone:** M1 · Walking skeleton: done 2026-12-15 (all six items; checkpoint was 2026-12-20). Next: M2 · Core claim (checkpoint 2026-12-24 14:37 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** the designed landing around the counterfoil (M2 item 9); after 00:00 UTC refund the rest of 4254 and 4247 from the console
+**Milestone:** M2 · Core claim: done 2026-12-15 (checkpoint was 2026-12-24). Next: M3 · UI pass (checkpoint 2026-12-26 02:26 UTC) · **Deadline:** 2026-12-29 20:00 UTC
+**Next action:** itemise M3 (impeccable critique and polish, motion pass, keyboard and VoiceOver on the core flows, axe on every route); after 00:00 UTC send the rest of the 4254 and 4247 refunds from the console
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -35,7 +35,7 @@ _Last verified: 2026-12-15 00:10 UTC at a3b93e6_
 
 ## Broken or unverified
 - The landing is the starter's floor, not the designed page.
-- The landing has its first screen (carbon field, thesis, two ways in, the live counterfoil); the rest of the designed landing (address anatomy, memo vs address, the books, limits) is M2 item 9.
+- The landing is designed end to end (D-012); production audit: no FAIL lines, tap targets pass, counterfoil visible in 1.5–2.0 s.
 - The test wallet pays XLM and USDC invoices; USDC depends on testnet exchange liquidity, with an XLM fallback (D-014).
 - Refunds and payouts are read into the books (E-009, E-012).
 
