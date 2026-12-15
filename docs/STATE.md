@@ -3,7 +3,7 @@ _Last verified: 2026-12-15 06:40 UTC at 36be532_
 
 **Thesis:** Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 **Milestone:** M2 · Core claim: done 2026-12-15 (checkpoint was 2026-12-24). Next: M3 · UI pass (checkpoint 2026-12-26 02:26 UTC) · **Deadline:** 2026-12-29 20:00 UTC
-**Next action:** itemise M3 (impeccable critique and polish, motion pass, keyboard and VoiceOver on the core flows, axe on every route); after 00:00 UTC send the rest of the 4254 and 4247 refunds from the console
+**Next action:** impeccable critique and polish on the landing, console and pay page (M3 item 4); owner: a VoiceOver spot-check on a pay page; after 00:00 UTC refund the rest of 4254 and 4247
 **Blocked on:** nothing. Deploys go through the GitHub integration (push to `main`); the Vercel CLI's uploads time out on the builder's network.
 
 ## Works (verified this session)
@@ -24,6 +24,7 @@ _Last verified: 2026-12-15 06:40 UTC at 36be532_
 | Part-paid to Lodged | production, invoice 4256: 1.20 then a 0.80 top-up, both credits linked | E-015 |
 | Refunds in instalments | 4254: 0.50 of 1.20 refunded to the last payer within the cap; the rest waits for the reset | E-016 |
 | USDC | invoice 4257 lodged in USDC; production cold browser: USDC test invoice to Lodged in 27.8 s | E-017 |
+| Accessibility | axe: 0 violations on 8 routes and states at both widths; all core flows by keyboard | E-018 |
 | Capped refund and its refusal | operator refunded 0.40 for invoice 4244; 0.70 more refused with `RefundCapExceeded` | E-004, E-005 |
 
 ## Deployed
