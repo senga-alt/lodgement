@@ -59,8 +59,9 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
     setBusy(true);
     try {
       const res = await fetch(`/api/invoices/${number}/refund`, { method: "POST" });
+      // The books are re-read when the dialog closes, not now: a refund that clears the excess removes
+      // this button from the table, and the confirmation (with its transaction link) would go with it.
       setOutcome((await res.json()) as Outcome);
-      router.refresh();
     } catch {
       setOutcome({ status: "failed", message: "Couldn't reach Lodgement. Nothing was refunded; try again." });
     } finally {
@@ -82,6 +83,9 @@ export function RefundButton({ number, amount, asset }: { number: string; amount
       </button>
       <dialog
         ref={dialog}
+        onClose={() => {
+          if (outcome) router.refresh();
+        }}
         aria-labelledby={`refund-${number}`}
         className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-divider bg-surface-raised p-0 text-left text-text shadow-2xl backdrop:bg-text/40"
       >
