@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { syncTreasuryEvents, type FetchEvents } from "./indexer";
+import { REREAD_LEDGERS, syncTreasuryEvents, type FetchEvents } from "./indexer";
 import { createInvoice, ensureTreasury, getInvoice, listMovements, recordCredit, recordDebit, refundsFor, type Query } from "./ledger";
 import { parseTransfer, parseTreasuryEvent, type RawEvent } from "./stellar";
 import { freshDb } from "./test-db";
@@ -87,7 +87,7 @@ describe("refunds in the books", () => {
     const first = await syncTreasuryEvents(opts);
     expect(first).toMatchObject({ read: 3, recorded: 1, gap: null });
     const again = await syncTreasuryEvents(opts);
-    expect(again).toMatchObject({ fromLedger: latest + 1, recorded: 0 });
+    expect(again).toMatchObject({ fromLedger: latest + 1 - REREAD_LEDGERS, recorded: 0 });
     const [{ n }] = await q<{ n: number }>("select count(*)::int as n from indexer_cursors where stream = 'treasury'");
     expect(n).toBe(1);
   });

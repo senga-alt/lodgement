@@ -7,6 +7,11 @@ import { parseTransfer, parseTreasuryEvent, type RawEvent } from "./stellar";
 /** RPC rejects getEvents ranges wider than 10,000 ledgers. */
 export const MAX_WINDOW = 10_000;
 const PAGE = 200;
+/**
+ * Ledgers re-read on every sync (about two minutes at 5 s a ledger). Recording is idempotent, so a
+ * re-read costs one RPC call and books anything a lagging RPC server hadn't indexed yet.
+ */
+export const REREAD_LEDGERS = 24;
 
 export type EventPage = {
   events: RawEvent[];
@@ -65,7 +70,7 @@ async function syncStream(
   }
 
   const { latest, oldest } = await opts.latestLedger();
-  let from = cur ? Number(cur.last_ledger) + 1 : opts.startLedger;
+  let from = cur ? Math.max(opts.startLedger, Number(cur.last_ledger) + 1 - REREAD_LEDGERS) : opts.startLedger;
   let gap: SyncResult["gap"] = null;
   if (from < oldest) {
     gap = { from, to: oldest - 1 };
@@ -74,11 +79,15 @@ async function syncStream(
 
   let read = 0;
   let recorded = 0;
+  // The newest ledger the events server itself has indexed. Testnet RPC is several servers, so
+  // getHealth can be ahead of the one answering getEvents; the cursor never passes this.
+  let indexed = latest;
   // Read up to and including `latest`: windows are [start, end) with end exclusive.
   for (let start = from; start <= latest; start += MAX_WINDOW) {
     const end = Math.min(start + MAX_WINDOW, latest + 1);
     let page = await opts.fetchEvents({ startLedger: start, endLedger: end }, PAGE);
     for (;;) {
+      if (Number.isFinite(page.latestLedger)) indexed = Math.min(indexed, page.latestLedger);
       for (const raw of page.events) {
         if (raw.ledger >= end) continue; // a cursor page can run past the window
         read++;
@@ -90,17 +99,18 @@ async function syncStream(
   }
 
   // Only ever move forward, even if two syncs finish out of order.
-  if (latest >= from) {
+  const upTo = Math.min(latest, indexed);
+  if (upTo >= from) {
     await q(
       `insert into indexer_cursors (treasury_id, stream, last_ledger) values ($1, $2, $3)
        on conflict (treasury_id, stream) do update
          set last_ledger = greatest(indexer_cursors.last_ledger, excluded.last_ledger),
              updated_at = now()`,
-      [treasuryId, stream, latest],
+      [treasuryId, stream, upTo],
     );
   }
 
-  return { fromLedger: from, toLedger: latest, read, recorded, gap };
+  return { fromLedger: from, toLedger: upTo, read, recorded, gap };
 }
 
 /** Stellar Asset Contract transfers into the treasury: payments, booked as credits. */

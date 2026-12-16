@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { freshDb } from "./test-db";
-import { MAX_WINDOW, syncTreasury, type FetchEvents } from "./indexer";
+import { MAX_WINDOW, REREAD_LEDGERS, syncTreasury, type FetchEvents } from "./indexer";
 import { createInvoice, ensureTreasury, getInvoice, unmatchedCount, type Query } from "./ledger";
 import { parseTransfer, type RawEvent } from "./stellar";
 import fixtures from "./__fixtures__/testnet-transfers.json";
@@ -55,7 +55,6 @@ describe("syncTreasury", () => {
     await syncTreasury({ q, treasuryId, startLedger: 6_252_600, ...rpc });
     const again = await syncTreasury({ q, treasuryId, startLedger: 6_252_600, ...rpc });
 
-    expect(again.fromLedger).toBe(LATEST + 1);
     expect(again.recorded).toBe(0);
     const [{ n }] = await q<{ n: number }>("select count(*)::int as n from credits");
     expect(n).toBe(2);
@@ -82,6 +81,34 @@ describe("syncTreasury", () => {
     expect(r.gap).toEqual({ from: 6_252_600, to: 6_252_664 });
     expect(r.fromLedger).toBe(6_252_665);
     expect(r.recorded).toBe(1);
+  });
+
+  it("never skips a payment when the events server is a ledger behind the health check", async () => {
+    // Testnet RPC sits behind several servers: getHealth can report ledger L while the server
+    // answering getEvents has only reached L - 1. The payment in L must still be read later.
+    const pay4244 = incoming.find((e) => e.ledger > 6_252_665)!;
+    const L = pay4244.ledger;
+    const behind: FetchEvents = async (req) => {
+      if ("cursor" in req) throw new Error("no further pages in this fixture");
+      const evs = incoming.filter((e) => e.ledger >= req.startLedger && e.ledger < req.endLedger && e.ledger < L);
+      return { events: evs, cursor: "", latestLedger: L - 1, oldestLedger: 6_131_990 };
+    };
+    const first = await syncTreasury({ q, treasuryId, startLedger: 6_252_600, fetchEvents: behind, latestLedger: async () => ({ latest: L, oldest: 6_131_990 }) });
+    expect(first.recorded).toBe(1); // 4242 only: 4244's ledger isn't in the events server yet
+
+    const caughtUp = recordedRpc();
+    const second = await syncTreasury({ q, treasuryId, startLedger: 6_252_600, ...caughtUp });
+    expect(second.recorded).toBe(1); // 4244, read on the next sync
+    const [{ n }] = await q<{ n: number }>("select count(*)::int as n from credits");
+    expect(n).toBe(2);
+  });
+
+  it("re-reads the last few ledgers, so a late event in them is still booked", async () => {
+    const rpc = recordedRpc();
+    await syncTreasury({ q, treasuryId, startLedger: 6_252_600, ...rpc });
+    const again = await syncTreasury({ q, treasuryId, startLedger: 6_252_600, ...rpc });
+    expect(again.fromLedger).toBe(LATEST + 1 - REREAD_LEDGERS);
+    expect(again.recorded).toBe(0);
   });
 
   it("skips when a sync ran moments ago", async () => {
