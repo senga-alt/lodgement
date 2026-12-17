@@ -2,6 +2,7 @@
 name = "treasury"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 publish = false
 description = "Lodgement treasury: one contract per business; invoices are paid to its muxed (W) addresses."
 
