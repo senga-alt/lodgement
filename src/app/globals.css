@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Tokens: the only place raw values live (DESIGN-RULES.md, sections 7-9).
+ * Tokens: the only place raw values live.
  * Direction: a teller's counter. Paper ground, ink text, carbon-copy blue.
  * Colour carries meaning and nothing else:
  *   carbon   lodged, the primary action, the invoice id inside an address

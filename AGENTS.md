@@ -16,28 +16,27 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-# Lodgement — build rules and pinned context
+# Lodgement: notes for developers and coding agents
 
 Every payment carries its invoice in the address itself: no memo to forget, and every credit in the books links to the transfer that proves it.
 
-**Read `docs/STATE.md` first.** It is the current truth: what works, what's deployed, what's next.
-
 Lodgement gives every invoice its own muxed contract address (`W…`, CAP-84, Stellar Protocol 30) on one treasury contract per business. A payment to that address carries the invoice id in the Stellar Asset Contract `transfer` event (`to_muxed_id`), so it is matched without a memo. The treasury contract gives Lodgement's server a narrow, revocable key that can refund within a daily cap and nothing else.
+
+How to run it is in the README, under [How to run](README.md#how-to-run).
 
 ## Repo layout
 
 ```
 src/                  Next.js app: landing, merchant console, hosted pay page, API routes, indexer
 contracts/treasury    Soroban treasury contract (Rust)
-scripts/              one-off checks and measurements a judge can re-run
-docs/                 STATE, PLAN, DECISIONS, EVIDENCE, CONTEXT (see the protocol below)
-internal/             research and strategy (gitignored, never commit)
+db/migrations         Postgres schema
+scripts/              payment and setup scripts anyone can re-run against testnet
+docs/                 DECISIONS (why), EVIDENCE (proof and the claims it backs), CONTEXT (verified facts about dependencies)
 ```
 
 Run everything from the root, one command per job: `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`; contracts: `npm run contracts:test`, `npm run contracts:build`.
 
 ## Pinned versions
-
 Looked up on 2026-12-14, never from memory. Re-check before any upgrade.
 
 | | Pinned |
@@ -60,14 +59,10 @@ cargo search soroban-sdk --limit 1
 ## Rules
 
 1. **No mocks, no fake data, no demo mode.** Every rendered value comes from a real source: the chain (Stellar testnet via RPC) or Postgres, which holds the indexer's persisted copy of every event. The chain is authoritative for money; Postgres is authoritative for invoices (number, amount due, status history).
-2. **Verify every SDK and contract call before writing it.** TypeScript: the installed types (`node_modules/@stellar/stellar-sdk/**/*.d.ts`). Rust: the `soroban-sdk` 30.0.0 docs and source. RPC: the Stellar RPC reference. If a call cannot be verified, stop and say so.
-3. **Phase-gated.** Build the current milestone only, then stop for confirmation. Milestones and exit criteria are in `docs/PLAN.md`; the current one is in `docs/STATE.md`.
-4. **Every write persists, and the response returns the persisted row**, never an object built in memory.
-5. **Tests cover failure paths**: refused memos, plain `Address` arguments that reject `W…`, over-cap refunds, unknown invoice ids, part- and over-payments, RPC gaps.
-6. **Nothing private is ever committed.** The repo will be public, so files, commit messages and branch names are written for the public from the first commit. Secrets live in env vars only, with blank-valued keys in `.env.example`. The `.githooks/pre-commit` guard blocks private paths and secrets; never bypass it with `--no-verify` without the owner's say-so, and never rewrite pushed history.
-7. **Never cut scope silently.** Cuts are the owner's decision. Present the tradeoff on technical merits and record an accepted cut in `docs/DECISIONS.md`.
-8. **Complete, not just working.** No dead ends: every button does something real, or isn't there. No `TODO` stubs, placeholder text or "coming soon" on any route a judge can reach. Every input validated, every failure with a message and a way out. The core claim has tests that fail if it stops being true, and a clean clone runs from the README alone.
-9. **Verify, never assume.** Check facts, APIs, data shapes and versions at their source before using them; render and measure UI before calling it done. Anything not yet checked is marked `unknown` and not built on.
+2. **Verify every SDK and contract call before writing it.** TypeScript: the installed types (`node_modules/@stellar/stellar-sdk/**/*.d.ts`). Rust: the `soroban-sdk` 30.0.0 docs and source. RPC: the Stellar RPC reference.
+3. **Every write persists, and the response returns the persisted row**, never an object built in memory.
+4. **Tests cover failure paths**: refused memos, plain `Address` arguments that reject `W…`, over-cap refunds, unknown invoice ids, part- and over-payments, RPC gaps.
+5. **Secrets live in env vars only**, with blank-valued keys in `.env.example`. The `.githooks/pre-commit` guard refuses commits that stage a secret.
 
 ## Domain rules
 
@@ -79,37 +74,19 @@ cargo search soroban-sdk --limit 1
 
 ## Frontend conventions
 
-- `docs/DESIGN-RULES.md` is the authority for every interface, above any skill or tool. Build mobile-first at 375 px, and screenshot 375 and 1440 before committing a UI change.
+- Build mobile-first at 375 px, and check 375 and 1440 before committing a UI change.
 - Text meets WCAG 2.2 AAA contrast (7:1, or 4.5:1 for large text). Smallest text 12 px. No opacity on text.
 - Monospace only for addresses, hashes and raw events.
 - Every animation checks `prefers-reduced-motion`.
-- Async calls wrap in `try/catch` with a shared error component; a failure must never strand a flow in an in-flight state.
+- Async calls wrap in `try/catch`; a failure must never strand a flow in an in-flight state.
 
-## Verification before any gate
+## The gate
 
-All green before any milestone closes; CI runs the same commands on every push.
+CI runs the same commands on every push.
 
 | Part | Gate |
 |---|---|
 | App (npm) | `npm run lint` (zero warnings) · `npm run typecheck` · `npm test` · `npm run build` |
 | Contracts (Rust) | `cargo fmt --check` · `cargo clippy --all-targets -- -D warnings` · `cargo test` · `stellar contract build` |
 
-## Where things live
-| Concern | File |
-|---|---|
-| Current truth: what works, what's deployed, what's next | docs/STATE.md (read it first) |
-| Time left and current phase | the clock line printed at session start (a local hook, not committed) |
-| Milestones, the build window and its checkpoints, work items | docs/PLAN.md |
-| Why we chose what we chose | docs/DECISIONS.md (append-only) |
-| Proof that things work, and every public claim it backs | docs/EVIDENCE.md (raw captures in docs/evidence/) |
-| Verified facts about dependencies, and traps | docs/CONTEXT.md. Read it before touching any integration. |
-| Research and strategy | internal/ (gitignored) |
-
-## Operating protocol
-- **Start:** read docs/STATE.md and the clock line, then the open work items for the current milestone and the last 3 entries of docs/DECISIONS.md. Say the next action back before starting.
-- **Work:** one item at a time, as a small commit to `main` that passes the gate, with the evidence in the message.
-- **Parallel agents** only on independent items with their own acceptance criteria, each in its own git worktree, each merged only when its gate is green. Never two agents on the demo path at once.
-- **Before publishing** a post, README change, submission or video: every factual sentence in it has a `verified` row in the claims table in docs/EVIDENCE.md, re-checked against live state today.
-- **Finish:** append EVIDENCE and DECISIONS, update CONTEXT and the claims table, tick work items with evidence, rewrite docs/STATE.md, commit.
-- **Truth rule:** never write a claim into STATE, README, an issue or a commit that wasn't verified this session. Write "unverified" instead.
-- **Decisions:** never relitigate an accepted decision without new evidence; supersede it with a new entry.
+Why things are the way they are: [docs/DECISIONS.md](docs/DECISIONS.md). Facts about Stellar, the SDK and RPC that this code relies on, and the traps found: [docs/CONTEXT.md](docs/CONTEXT.md).

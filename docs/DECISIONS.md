@@ -74,7 +74,7 @@ Type: Anybody (condensed) for headings and numbers, Figtree for text, JetBrains 
 **Consequences:** The USDC path depends on testnet exchange liquidity we don't control; the XLM fallback keeps the judge path working without it. USDC adds one transaction: 27.8 s landing to Lodged on production, against 19–25 s for XLM (single runs).
 
 ## D-015 · Polish after the first design critique · 2026-12-15 · accepted (owner chose the scope)
-**Context:** A dual-agent critique (design review plus detector) scored 24/40 and found 6 P1 issues, all where money moves. Snapshot: `.impeccable/critique/2026-12-15T06-46-56Z__src-app-page-tsx.md` (private).
+**Context:** A dual-agent critique (design review plus detector) scored 24/40 and found 6 P1 issues, all where money moves.
 **Decisions:**
 - The pay page changes with the invoice. Unpaid: amount (what's left, if part-paid), the test wallet, the address, the status, the QR, and the memo trial collapsed. Settled: "Paid in full", the payments, the address folded away, and the invoice's own counterfoil with its stamp; nothing asks for money. When an invoice settles while the page is open, the counterfoil scrolls into view and is announced.
 - On the testnet pay page the test wallet is the one filled primary; "Copy address" is an outline button.
