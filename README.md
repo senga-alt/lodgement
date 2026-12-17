@@ -8,9 +8,15 @@
 
 A business on Stellar that takes payments at one address has to work out which invoice each payment is for. Until now the answer was a memo, and payers forget memos. Stellar's own SEP-29 says so: "Users frequently forget to fill in a memo in their deposit transactions", and the money then waits for someone to match it by hand. Lodgement gives every invoice its own muxed contract address (`W…`, CAP-84, live since Protocol 30) on one treasury contract per business. A payment to that address reports the invoice number with the transfer itself (`to_muxed_id` in the Stellar Asset Contract's `transfer` event), so Lodgement books it against the right invoice with no memo and no guess. On a contract payment a memo isn't even possible: the network refuses the transaction.
 
-**Film (2:58):** [youtu.be/yINo29Vg3es](https://youtu.be/yINo29Vg3es) · **Live app:** [lodgement.vercel.app](https://lodgement.vercel.app) · **Console:** [/console](https://lodgement.vercel.app/console) · **Treasury on testnet:** [`CCIHRRIA…WT62SGG`](https://stellar.expert/explorer/testnet/contract/CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG) · **Proofs:** [docs/EVIDENCE.md](docs/EVIDENCE.md) · [Run it locally](#run-it-locally)
+**Film (2:58):** [youtu.be/yINo29Vg3es](https://youtu.be/yINo29Vg3es) · **Live app:** [lodgement.vercel.app](https://lodgement.vercel.app) · **Console:** [/console](https://lodgement.vercel.app/console) · **Treasury on testnet:** [`CCIHRRIA…WT62SGG`](https://stellar.expert/explorer/testnet/contract/CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG) · **Proofs:** [docs/EVIDENCE.md](docs/EVIDENCE.md) · [How to run](#how-to-run)
 
 **Judges, start here.** Watch the [2:58 film](https://youtu.be/yINo29Vg3es), then try it: on the [landing page](https://lodgement.vercel.app), press **Pay a test invoice**. It issues a real invoice, and its pay page makes a testnet wallet in your browser, funds it from Friendbot and pays the invoice's W address. About half a minute later the counterfoil is stamped Lodged, with a link to the transaction. No wallet, no account, no sign-up. Then open the [console](https://lodgement.vercel.app/console) to see the books, and run the [read-only checks](#verify-without-trusting-this-readme) below.
+
+## Who it's for
+
+Any business that takes payments on Stellar and has to book each one against an invoice: a freelancer or agency billing clients in XLM or USDC, a shop taking stablecoins, a platform crediting customer deposits. Today they hand every payer the same address and ask for a memo. When the memo is missing or wrong, the money arrives with no name on it and someone has to match it by hand. Stellar's SEP-29 names the problem ("Users frequently forget to fill in a memo in their deposit transactions"), and so many people asked a block explorer for help that it put this in its issue template: "WE CAN'T HELP WITH FUNDS NOT RECEIVED, DELAYED OR WRONG MEMOS" ([stellarexplorer](https://github.com/chatch/stellarexplorer)).
+
+With Lodgement the business issues an invoice and sends its address. The payment books itself, refunds of an overpayment go back to whoever paid, and every line in the books links to its transaction. The payer needs nothing new: any wallet that sends to W addresses works, and the pay page makes a testnet wallet for anyone without one.
 
 ## The film
 
@@ -111,11 +117,14 @@ Decisions and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md). Verif
 - **Not every wallet sends to W addresses yet.** The pay page's test wallet does, and so does Varial from 5.54.
 - **The test wallet's USDC comes from the testnet exchange.** When the exchange can't fill the swap, the page offers an XLM test invoice instead.
 - **One treasury per deployment.** The schema keys everything by treasury, but the deployed app serves one.
+- **No business has used it yet.** Every invoice in the demo was issued by the builder or by visitors trying the public demo.
 - **Timings are single runs.** The 5.3 s and 23–28 s figures in EVIDENCE come from single runs or small samples on one network. They are not benchmarks.
 
-## Run it locally
+## How to run
 
-Tests need nothing beyond `npm ci` (above). To run the app itself against testnet:
+**The demo is live, with nothing to install:** open [lodgement.vercel.app](https://lodgement.vercel.app) and press **Pay a test invoice**.
+
+To run it yourself, the one command that starts the app is `npm run dev`, after the setup below. Tests need nothing beyond `npm ci` (above). To run the app itself against testnet:
 
 1. **Node 22.12 or newer**, plus the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.x and Rust 1.100.1 if you deploy your own treasury.
 2. **A Postgres database on [Neon](https://neon.tech)** (the free tier is enough). The app uses Neon's HTTP driver.
