@@ -23,7 +23,7 @@ jobs:
       - run: npm run build
       - name: No secrets anywhere in history
         run: |
-          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
+          curl -sSL --retry 5 --retry-all-errors --retry-delay 5 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
           ./gitleaks git --redact --no-banner -v
 
   contracts:
@@ -40,6 +40,6 @@ jobs:
       # soroban-sdk 30 refuses a plain `cargo build` for wasm: it must go through the Stellar CLI.
       - name: Stellar CLI 30.0.1
         run: |
-          curl -sSL https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz | sudo tar xz -C /usr/local/bin stellar
+          curl -sSL --retry 5 --retry-all-errors --retry-delay 5 https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz | sudo tar xz -C /usr/local/bin stellar
           stellar --version
       - run: stellar contract build
