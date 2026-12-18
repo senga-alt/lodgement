@@ -18,6 +18,36 @@ Any business that takes payments on Stellar and has to book each one against an 
 
 With Lodgement the business issues an invoice and sends its address. The payment books itself, refunds of an overpayment go back to whoever paid, and every line in the books links to its transaction. The payer needs nothing new: any wallet that sends to W addresses works, and the pay page makes a testnet wallet for anyone without one.
 
+## What's new on Stellar
+
+Stellar has had numbered addresses since 2020: an M address is an ordinary account's address plus a 64-bit number (Protocol 13, CAP-27). Protocol 30, live on mainnet since 23 November 2026, added W addresses: a *contract's* address plus a number (CAP-84). Lodgement is built on that difference.
+
+- **A contract can hold the money and still name each invoice.** Every invoice address pays into one treasury contract, so there is one balance and nothing to sweep, and the payment's `transfer` event reports the invoice number as `to_muxed_id`.
+- **A contract can limit the key that runs it.** The treasury gives Lodgement's server a key that can refund, within a daily cap the owner sets, and nothing else: it can never pay out, raise its own cap, or replace itself. An ordinary account can't give a key a daily refund cap: a key that can sign its payments can send anything.
+- **The memo is gone, not just optional.** A payment to a contract can't carry a memo: the network refuses it (`txSorobanInvalid`). So on a contract treasury, the invoice has to travel in the address, and Lodgement is what books it.
+
+## Use it from your own system
+
+The app's API is what the console and pay page use. Against the live demo (or `http://localhost:3000` after `npm run setup`):
+
+```bash
+# 1. Issue an invoice: it gets its own W address at once, worked out offline
+curl -s -X POST https://lodgement.vercel.app/api/invoices \
+  -H 'content-type: application/json' -d '{"amount":"1.00","asset":"XLM","description":"Consulting, March"}'
+# → {"invoice":{"number":"4281","state":"awaiting","address":"WCIHRRIA…AAAAAAAAAAQXH2WK", …}}
+
+# 2. The customer pays that address from any wallet that sends to W addresses, or the CLI:
+stellar contract invoke --id CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --network testnet \
+  --source-account <payer> -- transfer --from <payer> --to <W address> --amount 10000000
+
+# 3. Read the payments in, then the invoice
+curl -s -X POST https://lodgement.vercel.app/api/sync
+curl -s https://lodgement.vercel.app/api/invoices/4281
+# → {"invoice":{"state":"lodged","received":"1.00", …},"credits":[{"amount":"1.00 XLM","tx":"035aa6d8…", …}]}
+```
+
+That run is real: invoice 4281, paid from the CLI in transaction [035aa6d8…3b70ad44](https://stellar.expert/explorer/testnet/tx/035aa6d86098a587562dab0d4515f92770957c59d9e1c0e3fb4f196b3b70ad44), whose event carries `to_muxed_id: 4281`. The other routes: `GET /api/invoices` (all of them), `POST /api/invoices/<n>/refund` (send an invoice's excess back to whoever paid it, within the cap) and `GET /api/refund-cap?asset=XLM`. The demo has no sign-in, so these routes are open; a business would put them behind its own.
+
 ## The film
 
 Every frame is the live app, Stellar Expert or a terminal, recorded on testnet on 2026-12-17, except the supplier payout, which is the real one from 2026-12-15 (E-030). Waits for the ledger are cut and labelled where they are. The narration is a synthetic voice (ElevenLabs).
@@ -124,11 +154,21 @@ Decisions and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md). Verif
 
 **The demo is live, with nothing to install:** open [lodgement.vercel.app](https://lodgement.vercel.app) and press **Pay a test invoice**.
 
-To run it yourself, the one command that starts the app is `npm run dev`, after the setup below. Tests need nothing beyond `npm ci` (above). To run the app itself against testnet:
+**Or run it on your machine in three commands** (Node 22.12 or newer; nothing else to install, no accounts, no keys of your own):
 
-1. **Node 22.12 or newer**, plus the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.x and Rust 1.100.1 if you deploy your own treasury.
-2. **A Postgres database on [Neon](https://neon.tech)** (the free tier is enough). The app uses Neon's HTTP driver.
-3. **A treasury.** Build and deploy it, then give it an operator and a cap:
+```bash
+npm ci
+npm run setup   # about 30 s: your own treasury on Stellar testnet, and a .env.local that points at it
+npm run dev     # then open http://localhost:3000 and press Pay a test invoice
+```
+
+`npm run setup` funds two fresh testnet keys from Friendbot, deploys a new treasury from the same contract code as the live demo (read from the chain, so no Rust or Stellar CLI is needed), makes one key its operator, and caps that key's refunds at 1.00 XLM and 1.00 USDC a day. With no `DATABASE_URL`, the app keeps its books in a Postgres that runs inside it ([PGlite](https://pglite.dev)), in `.lodgement/pgdata`. Everything else is as deployed: real testnet transactions, read back from Stellar RPC. The owner key is saved in `.lodgement/keys.json`; it is a testnet key, and testnet money has no value.
+
+### Deploy it yourself, with Neon and the Stellar CLI
+
+This is how the live demo runs. You need a Postgres database on [Neon](https://neon.tech) (the free tier is enough), the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.x and Rust 1.100.1.
+
+1. **A treasury.** Build and deploy it, then give it an operator and a cap:
 
    ```bash
    stellar keys generate owner --network testnet --fund
@@ -142,7 +182,7 @@ To run it yourself, the one command that starts the app is `npm run dev`, after 
      set_refund_cap --token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC --cap 10000000
    ```
 
-4. **Configure and start:**
+2. **Configure and start:**
 
    ```bash
    cp .env.example .env.local   # fill in DATABASE_URL, TREASURY_CONTRACT_ID, TREASURY_START_LEDGER, OPERATOR_SECRET, CRON_SECRET
