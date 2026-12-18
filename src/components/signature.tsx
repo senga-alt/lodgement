@@ -16,7 +16,8 @@ export async function Signature() {
         </p>
       )}
       <p className="mt-4 text-small text-on-accent-muted">
-        Latest settled invoice, read <time dateTime={last.readAt}>{time} UTC</time> from {last.source}.
+        {last.value ? "Latest settled invoice, read" : "Books read"} <time dateTime={last.readAt}>{time} UTC</time> from Stellar testnet, via
+        Lodgement&apos;s books{last.value ? "" : ": nothing has lodged yet"}.
       </p>
     </section>
   );
