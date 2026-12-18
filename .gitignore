@@ -14,6 +14,9 @@
 *.pem
 *.key
 
+# A local run's database and keys (npm run setup)
+/.lodgement/
+
 # Build output and dependencies
 node_modules/
 .next/

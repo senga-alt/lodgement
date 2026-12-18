@@ -4,6 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -15,6 +16,7 @@
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@neondatabase/serverless": "1.2.2",
     "@stellar/stellar-sdk": "17.5.0",
     "next": "16.5.1",
@@ -23,7 +25,6 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^26",
     "@types/qrcode": "1.5.6",
