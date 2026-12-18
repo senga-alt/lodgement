@@ -67,7 +67,7 @@ Everything below is live on Stellar testnet. Every value in the app comes from t
 | The app | [lodgement.vercel.app](https://lodgement.vercel.app) | [landing](docs/cover.png), [a lodged invoice](docs/pay-lodged.png) |
 | Treasury contract | [`CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG`](https://stellar.expert/explorer/testnet/contract/CCIHRRIABODBQLKSXCRD3GYPH5OZ5KMKEA7RVYQJ4AYXEHICGWT62SGG) | wasm hash `417572d5…40668312` |
 | A supplier's treasury (payee of a payout) | [`CDMTWPFIX3RYEX7UPYBUN5CHWFAQZWVO2KYCGPAVCGNZY4NVSQG5JROE`](https://stellar.expert/explorer/testnet/contract/CDMTWPFIX3RYEX7UPYBUN5CHWFAQZWVO2KYCGPAVCGNZY4NVSQG5JROE) | same wasm |
-| CI: lint, typecheck, 44 app tests, build, secrets scan; contract fmt, clippy, 13 tests, build | [Actions](https://github.com/senga-alt/lodgement/actions/workflows/ci.yml) | — |
+| CI: lint, typecheck, 49 app tests, build, secrets scan; contract fmt, clippy, 13 tests, build | [Actions](https://github.com/senga-alt/lodgement/actions/workflows/ci.yml) | — |
 
 The moments that prove the claim, each a real testnet transaction:
 
@@ -112,7 +112,7 @@ Then reproduce the test suites from a clean clone. They need no keys and make no
 ```bash
 git clone https://github.com/senga-alt/lodgement && cd lodgement
 npm ci
-npm test                 # 44 tests
+npm test                 # 49 tests
 npm run contracts:test   # 13 contract tests (needs Rust 1.100.1)
 ```
 

@@ -34,7 +34,7 @@ scripts/              payment and setup scripts anyone can re-run against testne
 docs/                 DECISIONS (why), EVIDENCE (proof and the claims it backs), CONTEXT (verified facts about dependencies)
 ```
 
-Run everything from the root, one command per job: `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`; contracts: `npm run contracts:test`, `npm run contracts:build`.
+Run everything from the root, one command per job: `npm run setup` (once, for a local run: your own testnet treasury and .env.local), `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`; contracts: `npm run contracts:test`, `npm run contracts:build`.
 
 ## Pinned versions
 Looked up on 2026-12-14, never from memory. Re-check before any upgrade.
